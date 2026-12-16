@@ -20,7 +20,6 @@ or the UI says it is unavailable.
 | Cancellation *requests* after confirmation | Not possible | Today a parent can cancel only while PENDING; the app says to call the shop afterwards |
 | Delivery fee and discounts | Not in backend | `totalAmount` is just the sum of items; the app shows only that |
 | Address book | Device-only | Optional `/addresses` endpoints |
-| Product images | Not in backend | Products use an emoji; image upload endpoints if wanted |
 | Remote push notifications | Not possible | Device-token endpoint + sender. The app uses local alerts while open |
 | Dashboard / report endpoints | Derived in app | The app counts from `GET /orders` and `GET /products/admin/all` |
 

@@ -1,4 +1,5 @@
 import { StyleSheet, View, Pressable } from 'react-native';
+import { productPhoto } from '@/constants/photos';
 import { useTheme } from '@/context/PreferencesContext';
 import { formatInr } from '@/lib/money';
 import { radius, spacing } from '@/theme';
@@ -6,6 +7,7 @@ import type { Product } from '@/types';
 import { AppText } from './ui/AppText';
 import { Badge } from './ui/Badge';
 import { Card } from './ui/Card';
+import { Photo } from './ui/Photo';
 
 export function StockBadge({ product }: { product: Product }) {
   const p = useTheme();
@@ -17,7 +19,6 @@ export function StockBadge({ product }: { product: Product }) {
 
 /** A product row for the shop's inventory. `footer` sits outside the pressable so its controls stay separate. */
 export function ProductCard({ product, onPress, footer }: { product: Product; onPress: () => void; footer?: React.ReactNode }) {
-  const p = useTheme();
   return (
     <Card style={styles.card}>
       <Pressable
@@ -26,9 +27,7 @@ export function ProductCard({ product, onPress, footer }: { product: Product; on
         onPress={onPress}
         style={styles.row}
       >
-        <View style={[styles.emoji, { backgroundColor: p.surfaceAlt }]}>
-          <AppText style={styles.emojiText}>{product.imageEmoji}</AppText>
-        </View>
+        <Photo source={productPhoto(product)} style={styles.picture} />
         <View style={styles.body}>
           <AppText variant="label" numberOfLines={2}>
             {product.name}
@@ -52,8 +51,7 @@ export function ProductCard({ product, onPress, footer }: { product: Product; on
 const styles = StyleSheet.create({
   card: { flex: 1, padding: 10, paddingRight: spacing.lg },
   row: { flexDirection: 'row', gap: spacing.md, alignItems: 'center' },
-  emoji: { width: 88, height: 88, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
-  emojiText: { fontSize: 42, lineHeight: 52 },
+  picture: { width: 88, height: 88, borderRadius: radius.md },
   body: { flex: 1, gap: 2 },
   meta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 4 },
 });

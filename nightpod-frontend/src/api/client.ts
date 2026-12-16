@@ -27,6 +27,7 @@ export interface RequestOptions {
   method?: Method;
   body?: unknown;
   signal?: AbortSignal;
+  timeoutMs?: number;
   /** A 401 here means "wrong password", not "session expired". */
   skipUnauthorizedHandler?: boolean;
 }
@@ -50,7 +51,7 @@ export async function requestWithMeta<T>(path: string, options: RequestOptions =
   if (session.kind === 'token') headers.Cookie = cookieHeader(session.token);
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), options.timeoutMs ?? REQUEST_TIMEOUT_MS);
   options.signal?.addEventListener('abort', () => controller.abort());
 
   let res: Response;

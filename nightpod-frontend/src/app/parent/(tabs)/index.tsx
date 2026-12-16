@@ -1,22 +1,22 @@
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { EmergencyNotice } from '@/components/EmergencyNotice';
 import { OrderCard } from '@/components/order/OrderCard';
 import { ProductTile } from '@/components/ProductTile';
-import { SuppliesArt } from '@/components/SuppliesArt';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { CardGrid } from '@/components/ui/CardList';
 import { Chip } from '@/components/ui/Chip';
 import { CircleButton } from '@/components/ui/CircleButton';
+import { Photo } from '@/components/ui/Photo';
 import { Screen } from '@/components/ui/Screen';
 import { SearchBar } from '@/components/ui/SearchBar';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { ErrorState } from '@/components/ui/States';
 import { CATEGORY_OPTIONS } from '@/constants';
+import { CATEGORY_PHOTOS, PHOTOS } from '@/constants/photos';
 import { useAddresses } from '@/context/AddressContext';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/PreferencesContext';
@@ -26,7 +26,7 @@ import { firstName, greeting } from '@/lib/format';
 import { isActiveOrder } from '@/lib/orderRules';
 import * as orderService from '@/services/order.service';
 import * as productService from '@/services/product.service';
-import { radius, spacing } from '@/theme';
+import { lightPalette, radius, spacing } from '@/theme';
 
 export default function ParentHome() {
   const p = useTheme();
@@ -76,24 +76,24 @@ export default function ParentHome() {
 
       {wide ? null : <SearchBar label="Search supplies" placeholder="Search formula, diapers, wipes…" value={query} onChangeText={setQuery} onSubmitEditing={search} />}
 
-      <LinearGradient colors={p.heroGradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0.6 }} style={[styles.hero, wide && styles.heroWide]}>
-        <View style={styles.heroCopy}>
-          <AppText variant={wide ? 'display' : 'title'} style={wide && styles.heroBig}>
+      <View style={[styles.hero, wide && styles.heroWide, { backgroundColor: p.surface }]}>
+        <Photo source={wide ? PHOTOS.heroWide : PHOTOS.hero} style={wide ? StyleSheet.absoluteFill : styles.heroPhoto} />
+        <View style={[styles.heroCopy, wide && styles.heroCopyWide]}>
+          <AppText variant={wide ? 'display' : 'title'} color={wide ? lightPalette.text : undefined} style={wide && styles.heroBig}>
             Running low on something?
           </AppText>
-          <AppText variant={wide ? 'body' : 'small'} muted>
+          <AppText variant={wide ? 'body' : 'small'} color={wide ? lightPalette.text : p.textMuted}>
             Send a request now and the shop confirms what is in stock.
           </AppText>
           <Button title="Browse supplies" onPress={() => router.push('/parent/products')} style={styles.heroButton} />
         </View>
-        <SuppliesArt size={wide ? 260 : 142} />
-      </LinearGradient>
+      </View>
 
       <View style={styles.block}>
         <SectionHeader title="Categories" actionLabel="View all" onAction={() => router.push('/parent/products')} />
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bleed} contentContainerStyle={styles.chips}>
           {CATEGORY_OPTIONS.filter((c) => c.value !== '').map((c) => (
-            <Chip key={c.value} label={c.label} emoji={c.emoji} onPress={() => router.push({ pathname: '/parent/products', params: { category: c.value, n: String(Date.now()) } })} />
+            <Chip key={c.value} label={c.label} photo={CATEGORY_PHOTOS[c.value]} onPress={() => router.push({ pathname: '/parent/products', params: { category: c.value, n: String(Date.now()) } })} />
           ))}
         </ScrollView>
       </View>
@@ -141,9 +141,11 @@ const styles = StyleSheet.create({
   placeRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   placeName: { flexShrink: 1, fontWeight: '600' },
   search: { flex: 1, maxWidth: 520, marginLeft: 'auto' },
-  hero: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, borderRadius: radius.lg, padding: spacing.lg, overflow: 'hidden' },
-  heroWide: { borderRadius: radius.xl, paddingHorizontal: 56, paddingVertical: 28 },
-  heroCopy: { flex: 1, gap: spacing.sm, alignItems: 'flex-start' },
+  hero: { borderRadius: radius.lg, overflow: 'hidden' },
+  heroWide: { borderRadius: radius.xl, minHeight: 340, justifyContent: 'center' },
+  heroPhoto: { width: '100%', aspectRatio: 1.9 },
+  heroCopy: { gap: spacing.sm, alignItems: 'flex-start', padding: spacing.lg },
+  heroCopyWide: { width: '46%', paddingLeft: 48 },
   heroBig: { fontSize: 44, lineHeight: 50, letterSpacing: -1 },
   heroButton: { marginTop: spacing.sm, paddingHorizontal: 18 },
   block: { gap: spacing.md },

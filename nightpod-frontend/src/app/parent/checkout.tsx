@@ -157,7 +157,7 @@ export default function Checkout() {
               {cart.items.map((i) => (
                 <View key={i.productId} style={styles.between}>
                   <AppText style={styles.flex}>
-                    {i.emoji} {i.name} ×{i.quantity}
+                    {i.name} ×{i.quantity}
                   </AppText>
                   <AppText>{formatInr(i.price * i.quantity)}</AppText>
                 </View>

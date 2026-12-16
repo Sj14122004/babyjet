@@ -13,7 +13,7 @@ import { buildReport } from './report';
 
 const product = (over: Partial<Product> = {}): Product => ({
   _id: 'p1', name: 'Wipes', description: 'Soft wipes', category: 'wipes', price: 229,
-  stockQuantity: 80, imageEmoji: '🧻', ageSuitability: '', warnings: '', isActive: true, ...over,
+  stockQuantity: 80, ageSuitability: '', warnings: '', isActive: true, ...over,
 });
 
 describe('formatInr', () => {

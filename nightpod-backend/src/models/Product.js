@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { MEDIA_PATH } = require('../cms/validate');
 
 const CATEGORIES = ['formula', 'diapers', 'colic', 'feeding', 'wipes'];
 
@@ -10,6 +11,7 @@ const productSchema = new mongoose.Schema(
     price: { type: Number, required: true, min: 0 },
     stockQuantity: { type: Number, required: true, min: 0, default: 0 },
     imageEmoji: { type: String, trim: true, default: '' },
+    image: { type: String, default: '', validate: { validator: (v) => v === '' || MEDIA_PATH.test(v), message: 'Choose an uploaded picture.' } },
     ageSuitability: { type: String, trim: true, default: '' },
     warnings: { type: String, trim: true, default: '' },
     expiryDate: { type: String, trim: true, default: '' },

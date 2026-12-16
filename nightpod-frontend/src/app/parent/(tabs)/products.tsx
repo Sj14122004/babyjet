@@ -8,6 +8,7 @@ import { PageColumn, Screen } from '@/components/ui/Screen';
 import { EmptyState, ErrorState, LoadingView } from '@/components/ui/States';
 import { SearchBar } from '@/components/ui/SearchBar';
 import { CATEGORY_OPTIONS } from '@/constants';
+import { CATEGORY_PHOTOS } from '@/constants/photos';
 import { useDebounced } from '@/hooks/useDebounced';
 import { useLayout } from '@/hooks/useLayout';
 import { useRemote } from '@/hooks/useRemote';
@@ -38,7 +39,7 @@ export default function Products() {
         <SearchBar label="Search supplies" placeholder="Search formula, diapers, wipes…" value={search} onChangeText={setSearch} />
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
           {CATEGORY_OPTIONS.map((c) => (
-            <Chip key={c.label} label={c.label} emoji={c.emoji} selected={category === c.value} onPress={() => setCategory(c.value)} />
+            <Chip key={c.label} label={c.label} photo={CATEGORY_PHOTOS[c.value]} selected={category === c.value} onPress={() => setCategory(c.value)} />
           ))}
         </ScrollView>
       </PageColumn>

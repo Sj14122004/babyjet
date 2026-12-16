@@ -7,6 +7,9 @@ const productRoutes = require('./routes/products');
 const orderRoutes = require('./routes/orders');
 const paymentRoutes = require('./routes/payments');
 const adminRoutes = require('./routes/admin');
+const siteRoutes = require('./routes/site');
+const cmsRoutes = require('./routes/cms');
+const mediaRoutes = require('./routes/media');
 
 /** Builds the Express app. Used by local dev (src/index.js) and the Vercel serverless entry (api/index.js). */
 function createApp() {
@@ -23,7 +26,9 @@ function createApp() {
   );
 
   // ── Body / cookies ──────────────────────────────────────────────────────────
-  app.use(express.json({ limit: '100kb' }));
+  // Uploads arrive as base64, which makes a 3 MB file about 4 MB. Vercel stops at 4.5 MB.
+  app.use(['/api/cms/media', '/api/site/applications'], express.json({ limit: '4400kb' }));
+  app.use(express.json({ limit: '200kb' }));
   app.use(express.urlencoded({ extended: false }));
   app.use(cookieParser());
 
@@ -33,6 +38,9 @@ function createApp() {
   app.use('/api/orders', orderRoutes);
   app.use('/api/payments', paymentRoutes);
   app.use('/api/admin', adminRoutes);
+  app.use('/api/site', siteRoutes);
+  app.use('/api/cms', cmsRoutes);
+  app.use('/api/media', mediaRoutes);
 
   // ── Health check ────────────────────────────────────────────────────────────
   app.get('/api/health', (_req, res) => res.json({ success: true, data: { status: 'ok' } }));

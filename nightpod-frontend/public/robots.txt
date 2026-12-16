@@ -1,0 +1,8 @@
+User-agent: *
+Disallow: /admin
+Disallow: /parent
+Disallow: /delivery
+Disallow: /auth
+Disallow: /start
+
+Sitemap: https://babyjet.cv/sitemap.xml

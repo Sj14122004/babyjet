@@ -1,8 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
 import { StyleSheet } from 'react-native';
 import { EmergencyNotice } from '@/components/EmergencyNotice';
 import { AppText } from '@/components/ui/AppText';
-import { Banner } from '@/components/ui/Banner';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Screen } from '@/components/ui/Screen';
@@ -21,10 +21,10 @@ export default function Support() {
       <EmergencyNotice />
       <Card style={styles.gap}>
         <AppText variant="heading">Need help with a request?</AppText>
-        <AppText muted>You can call the shop about a request, or call BabyJet support for help with the app.</AppText>
-        {hasShop ? <Button title="Call shop" onPress={() => void callNumber(SHOP_PHONE)} icon={<Ionicons name="call" size={18} color={p.onInk} />} /> : null}
+        <AppText muted>Tell us what happened and include the request number. We reply by email.</AppText>
+        <Button title="Send a message" onPress={() => router.push('/contact')} icon={<Ionicons name="mail-outline" size={18} color={p.onInk} />} />
+        {hasShop ? <Button title="Call shop" variant="secondary" onPress={() => void callNumber(SHOP_PHONE)} icon={<Ionicons name="call" size={18} color={p.text} />} /> : null}
         {hasSupport ? <Button title="Call support" variant="secondary" onPress={() => void callNumber(SUPPORT_PHONE)} icon={<Ionicons name="headset-outline" size={18} color={p.text} />} /> : null}
-        {!hasShop && !hasSupport ? <Banner tone="info" message="Contact numbers have not been set up for this app yet." /> : null}
       </Card>
     </Screen>
   );

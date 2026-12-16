@@ -3,10 +3,10 @@ import { Outfit_500Medium } from '@expo-google-fonts/outfit/500Medium';
 import { Outfit_600SemiBold } from '@expo-google-fonts/outfit/600SemiBold';
 import { Outfit_700Bold } from '@expo-google-fonts/outfit/700Bold';
 import { useFonts } from 'expo-font';
-import { Stack, router } from 'expo-router';
+import { Stack, router, usePathname } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ErrorState, LoadingView } from '@/components/ui/States';
 import { AddressProvider } from '@/context/AddressContext';
@@ -54,12 +54,16 @@ function useNotificationTaps() {
   }, [last, user]);
 }
 
+/** Public pages open at once. They do not wait for the sign-in check or need it to succeed. */
+const isPublicPath = (path: string) => Platform.OS === 'web' && !/^\/(start|auth|parent|admin|delivery)(\/|$)/.test(path);
+
 function Gate() {
+  const isPublic = isPublicPath(usePathname());
   const { state, retry, logout } = useAuth();
   const { ready, palette, isDark } = usePreferences();
   useNotificationTaps();
 
-  if (!ready || state.status === 'loading') {
+  if (!ready || (state.status === 'loading' && !isPublic)) {
     return (
       <View style={[styles.fill, { backgroundColor: palette.background }]}>
         <LoadingView label="Starting BabyJet…" />
@@ -73,14 +77,14 @@ function Gate() {
       </View>
     );
   }
-  if (state.status === 'unreachable') {
+  if (state.status === 'unreachable' && !isPublic) {
     return (
       <View style={[styles.fill, { backgroundColor: palette.background }]}>
         <ErrorState message={state.message} onRetry={retry} />
       </View>
     );
   }
-  if (state.status === 'signedIn' && !isKnownRole(state.user.role)) {
+  if (state.status === 'signedIn' && !isKnownRole(state.user.role) && !isPublic) {
     return (
       <View style={[styles.fill, { backgroundColor: palette.background }]}>
         <ErrorState message="This account type isn't supported in the BabyJet app." />

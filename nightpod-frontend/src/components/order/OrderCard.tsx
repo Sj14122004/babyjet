@@ -25,7 +25,7 @@ export function OrderCard({ order, onPress, showCustomer }: { order: Order; onPr
           <StatusBadge status={order.status} />
         </View>
         <AppText variant="small" muted numberOfLines={1}>
-          {order.items.map((i) => `${i.imageEmoji ?? ''} ${i.name} ×${i.quantity}`).join('  ·  ')}
+          {order.items.map((i) => `${i.name} ×${i.quantity}`).join(', ')}
         </AppText>
         {showCustomer && customer ? (
           <AppText variant="small">

@@ -20,8 +20,8 @@ router.get('/users', requireAuth, requireRole('admin'), async (req, res) => {
 router.patch('/users/:id/role', requireAuth, requireRole('admin'), async (req, res) => {
   try {
     const { role } = req.body ?? {};
-    if (!['parent', 'admin', 'delivery'].includes(role))
-      return res.status(400).json({ success: false, message: 'role must be parent, admin or delivery.' });
+    if (!['parent', 'admin', 'editor', 'delivery'].includes(role))
+      return res.status(400).json({ success: false, message: 'role must be parent, admin, editor or delivery.' });
     if (req.params.id === req.user._id.toString())
       return res.status(400).json({ success: false, message: 'You cannot change your own role.' });
 

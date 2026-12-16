@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useCart } from '@/context/CartContext';
 import { useTheme } from '@/context/PreferencesContext';
+import { productPhoto } from '@/constants/photos';
 import { useLayout } from '@/hooks/useLayout';
 import { maxQuantityFor } from '@/lib/cart';
 import { formatInr } from '@/lib/money';
@@ -9,6 +10,7 @@ import { radius, spacing } from '@/theme';
 import type { Product } from '@/types';
 import { StockBadge } from './ProductCard';
 import { AppText } from './ui/AppText';
+import { Photo } from './ui/Photo';
 import { CircleButton } from './ui/CircleButton';
 
 /** A product in the shopping grid, with one-tap add to cart. */
@@ -26,8 +28,8 @@ export function ProductTile({ product }: { product: Product }) {
         onPress={() => router.push(`/parent/product/${product._id}`)}
         style={({ pressed }) => [styles.main, pressed && { opacity: 0.8 }]}
       >
-        <View style={[styles.picture, { backgroundColor: p.surfaceAlt }]}>
-          <AppText style={wide ? styles.emojiWide : styles.emoji}>{product.imageEmoji}</AppText>
+        <View>
+          <Photo source={productPhoto(product)} style={styles.picture} />
           {product.stockQuantity <= 5 || out ? (
             <View style={styles.flag}>
               <StockBadge product={product} />
@@ -64,9 +66,7 @@ export function ProductTile({ product }: { product: Product }) {
 const styles = StyleSheet.create({
   card: { flex: 1, borderRadius: radius.lg, padding: 8 },
   main: { flex: 1 },
-  picture: { aspectRatio: 1.35, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
-  emoji: { fontSize: 58, lineHeight: 72 },
-  emojiWide: { fontSize: 92, lineHeight: 114 },
+  picture: { width: '100%', aspectRatio: 1.2, borderRadius: radius.md },
   flag: { position: 'absolute', top: 8, left: 8 },
   text: { paddingHorizontal: 6, paddingTop: 10, paddingBottom: 6, gap: 2 },
   name: { minHeight: 40 },

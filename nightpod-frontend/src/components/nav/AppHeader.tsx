@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, type Href } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/context/PreferencesContext';
@@ -7,8 +7,8 @@ import { NARROW_WIDTH, PAGE_WIDTH, spacing } from '@/theme';
 import { AppText } from '../ui/AppText';
 import { CircleButton } from '../ui/CircleButton';
 
-/** A page opened directly by its web address has no history, so fall back to the start screen. */
-export const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
+/** A page opened directly by its web address has no history, so fall back to a fixed page. */
+export const goBack = (fallback: Href = '/start') => (router.canGoBack() ? router.back() : router.replace(fallback));
 
 interface Props {
   title: string;

@@ -49,7 +49,7 @@ describe('checkout schema', () => {
 describe('product form', () => {
   const ok = {
     name: 'Gripe Water', description: 'Herbal gripe water', category: 'colic', price: '159', stockQuantity: '35',
-    imageEmoji: '🌿', ageSuitability: '', warnings: '', expiryDate: '',
+    image: '', ageSuitability: '', warnings: '', expiryDate: '',
   };
   it('converts text inputs to the numbers the backend expects', () => {
     const payload = toProductPayload(productFormSchema.parse(ok));

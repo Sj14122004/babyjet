@@ -49,7 +49,7 @@ router.get('/:id', requireAuth, async (req, res) => {
 // POST /api/products  — create (admin only)
 router.post('/', requireAuth, requireRole('admin'), async (req, res) => {
   try {
-    const { name, description, category, price, stockQuantity, imageEmoji, ageSuitability, warnings, expiryDate } = req.body;
+    const { name, description, category, price, stockQuantity, imageEmoji, image, ageSuitability, warnings, expiryDate } = req.body;
     if (!name || !description || !category || price === undefined || stockQuantity === undefined)
       return res.status(400).json({ success: false, message: 'name, description, category, price and stockQuantity are required.' });
 
@@ -58,6 +58,7 @@ router.post('/', requireAuth, requireRole('admin'), async (req, res) => {
       price: Number(price),
       stockQuantity: Number(stockQuantity),
       imageEmoji: imageEmoji ?? '',
+      image: image ?? '',
       ageSuitability: ageSuitability ?? '',
       warnings: warnings ?? '',
       expiryDate: expiryDate ?? '',
@@ -71,7 +72,7 @@ router.post('/', requireAuth, requireRole('admin'), async (req, res) => {
 // PUT /api/products/:id  — update (admin only)
 router.put('/:id', requireAuth, requireRole('admin'), async (req, res) => {
   try {
-    const allowed = ['name', 'description', 'category', 'price', 'stockQuantity', 'imageEmoji', 'ageSuitability', 'warnings', 'expiryDate', 'isActive'];
+    const allowed = ['name', 'description', 'category', 'price', 'stockQuantity', 'imageEmoji', 'image', 'ageSuitability', 'warnings', 'expiryDate', 'isActive'];
     const update = {};
     for (const key of allowed) {
       if (req.body[key] !== undefined) update[key] = req.body[key];

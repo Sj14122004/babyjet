@@ -61,9 +61,12 @@ export function FloatingTabs({ links, badges = {}, customHome, backToHome, heade
 
 function Bar({ state, emitter, navigateToTab, links, badges, offset }: BarProps & { links: NavLink[]; badges: Record<string, number>; offset: number }) {
   const p = useTheme();
+  // Six tabs need slightly smaller buttons to fit a narrow phone.
+  const size = links.length > 5 ? 44 : 50;
+  const round = { width: size, height: size, borderRadius: size / 2 };
   return (
     <View style={[styles.dock, { bottom: offset, pointerEvents: 'box-none' }]}>
-      <View accessibilityRole="tablist" style={[styles.bar, { backgroundColor: p.surface, borderColor: p.accentGradient[1] }]}>
+      <View accessibilityRole="tablist" style={[styles.bar, links.length > 5 && styles.barTight, { backgroundColor: p.surface, borderColor: p.accentGradient[1] }]}>
         {state.routes.map((route, i) => {
           const link = links.find((l) => l.name === route.name);
           if (!link) return null;
@@ -80,14 +83,14 @@ function Bar({ state, emitter, navigateToTab, links, badges, offset }: BarProps 
                 const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
                 if (!focused && !event.defaultPrevented) navigateToTab(route.key);
               }}
-              style={styles.hit}
+              style={[styles.hit, { width: size + 4 }]}
             >
               {focused ? (
-                <LinearGradient colors={p.accentGradient} style={styles.circle}>
+                <LinearGradient colors={p.accentGradient} style={[styles.circle, round]}>
                   {icon}
                 </LinearGradient>
               ) : (
-                <View style={[styles.circle, { backgroundColor: p.surfaceAlt }]}>{icon}</View>
+                <View style={[styles.circle, round, { backgroundColor: p.surfaceAlt }]}>{icon}</View>
               )}
               {badge ? (
                 <View style={[styles.badge, { backgroundColor: p.ink, borderColor: p.surface }]}>
@@ -107,8 +110,9 @@ function Bar({ state, emitter, navigateToTab, links, badges, offset }: BarProps 
 const styles = StyleSheet.create({
   dock: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
   bar: { height: BAR_HEIGHT, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 9, borderRadius: radius.pill, borderWidth: 1 },
-  hit: { width: 54, height: 60, alignItems: 'center', justifyContent: 'center' },
-  circle: { width: 50, height: 50, borderRadius: 25, alignItems: 'center', justifyContent: 'center' },
+  barTight: { gap: 2 },
+  hit: { height: 60, alignItems: 'center', justifyContent: 'center' },
+  circle: { alignItems: 'center', justifyContent: 'center' },
   badge: { position: 'absolute', top: 2, right: 0, minWidth: 20, height: 20, borderRadius: 10, borderWidth: 2, paddingHorizontal: 3, alignItems: 'center', justifyContent: 'center' },
   badgeText: { fontSize: 11, lineHeight: 14, fontWeight: '600' },
 });

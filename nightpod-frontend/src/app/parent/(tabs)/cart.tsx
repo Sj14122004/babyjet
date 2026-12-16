@@ -6,9 +6,11 @@ import { AppText } from '@/components/ui/AppText';
 import { Banner } from '@/components/ui/Banner';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { Photo } from '@/components/ui/Photo';
 import { QuantityStepper } from '@/components/ui/QuantityStepper';
 import { Columns, Screen } from '@/components/ui/Screen';
 import { EmptyState } from '@/components/ui/States';
+import { productPhoto } from '@/constants/photos';
 import { useAddresses } from '@/context/AddressContext';
 import { useCart } from '@/context/CartContext';
 import { useTheme } from '@/context/PreferencesContext';
@@ -32,9 +34,7 @@ export default function Cart() {
 
   const items = cart.items.map((item) => (
     <Card key={item.productId} style={styles.item}>
-      <View style={[styles.picture, { backgroundColor: p.surfaceAlt }]}>
-        <AppText style={styles.emoji}>{item.emoji}</AppText>
-      </View>
+      <Photo source={productPhoto(item)} style={styles.picture} />
       <View style={styles.body}>
         <View style={styles.between}>
           <View style={styles.flex}>
@@ -90,8 +90,7 @@ export default function Cart() {
 const styles = StyleSheet.create({
   list: { gap: spacing.md },
   item: { flexDirection: 'row', gap: spacing.md, padding: 10, paddingRight: 14 },
-  picture: { width: 96, minHeight: 96, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
-  emoji: { fontSize: 46, lineHeight: 58 },
+  picture: { width: 96, height: 96, borderRadius: radius.md },
   body: { flex: 1, justifyContent: 'space-between', gap: spacing.sm, paddingVertical: 2 },
   between: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.md },
   bottom: { alignItems: 'center' },

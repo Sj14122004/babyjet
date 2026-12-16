@@ -3,13 +3,14 @@ import { StyleSheet, View } from 'react-native';
 import { AuthScreen } from '@/components/AuthScreen';
 import { EmergencyNotice } from '@/components/EmergencyNotice';
 import { Brand } from '@/components/nav/Brand';
-import { SuppliesArt } from '@/components/SuppliesArt';
 import { AppText } from '@/components/ui/AppText';
 import { Banner } from '@/components/ui/Banner';
 import { Button } from '@/components/ui/Button';
+import { Photo } from '@/components/ui/Photo';
+import { PHOTOS } from '@/constants/photos';
 import { useAuth } from '@/context/AuthContext';
 import { useLayout } from '@/hooks/useLayout';
-import { spacing } from '@/theme';
+import { radius, spacing } from '@/theme';
 
 export default function Welcome() {
   const { state } = useAuth();
@@ -19,8 +20,8 @@ export default function Welcome() {
     <AuthScreen start>
       {wide ? null : (
         <View style={styles.hero}>
-          <Brand />
-          <SuppliesArt size={270} />
+          <Brand link />
+          <Photo source={PHOTOS.hero} style={styles.photo} />
         </View>
       )}
       <View style={styles.copy}>
@@ -43,6 +44,7 @@ export default function Welcome() {
 
 const styles = StyleSheet.create({
   hero: { alignItems: 'center', gap: spacing.lg, paddingTop: spacing.sm },
+  photo: { width: '100%', aspectRatio: 1.35, borderRadius: radius.lg },
   copy: { gap: spacing.md },
   big: { fontSize: 46, lineHeight: 52, letterSpacing: -1.2 },
   actions: { gap: spacing.md },

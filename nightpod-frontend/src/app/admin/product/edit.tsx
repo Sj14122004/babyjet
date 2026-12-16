@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { errorMessage } from '@/api/client';
+import { ImageField } from '@/components/cms/ImageField';
 import { AppText } from '@/components/ui/AppText';
 import { Toggle } from '@/components/ui/Toggle';
 import { Banner } from '@/components/ui/Banner';
@@ -14,6 +15,7 @@ import { CATEGORY_OPTIONS } from '@/constants';
 import { useTheme } from '@/context/PreferencesContext';
 import { useRemote } from '@/hooks/useRemote';
 import { useZodForm } from '@/hooks/useZodForm';
+import { showAlert } from '@/lib/alert';
 import { productFormSchema, toProductPayload } from '@/schemas/product';
 import * as productService from '@/services/product.service';
 import { spacing, TOUCH } from '@/theme';
@@ -36,7 +38,7 @@ function ProductForm({ existing }: { existing?: Product }) {
     category: existing?.category ?? 'formula',
     price: existing ? String(existing.price) : '',
     stockQuantity: existing ? String(existing.stockQuantity) : '',
-    imageEmoji: existing?.imageEmoji ?? '🍼',
+    image: existing?.image ?? '',
     ageSuitability: existing?.ageSuitability ?? '',
     warnings: existing?.warnings ?? '',
     expiryDate: existing?.expiryDate ? existing.expiryDate.slice(0, 10) : '',
@@ -62,11 +64,32 @@ function ProductForm({ existing }: { existing?: Product }) {
     }
   };
 
+  const remove = () =>
+    existing &&
+    showAlert(`Delete ${existing.name}?`, 'It is removed from the shop for good. To hide it for a while, turn off Enabled instead.', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: () => {
+          setBusy(true);
+          productService
+            .deleteProduct(existing._id)
+            .then(() => router.back())
+            .catch((err: unknown) => {
+              setError(errorMessage(err));
+              setBusy(false);
+            });
+        },
+      },
+    ]);
+
   const v = form.values;
   return (
     <Screen scroll width="narrow" edges={['left', 'right', 'bottom']}>
       {error ? <Banner tone="error" message={error} /> : null}
       <View style={styles.gap}>
+        <ImageField label="Photo" value={v.image} onChange={(url) => form.setValue('image', url)} hint="A square photo of the pack works best. Without one, a picture of the category is shown." />
         <TextField label="Name" value={v.name} onChangeText={(t) => form.setValue('name', t)} error={form.errors.name} />
         <TextField label="Description" value={v.description} onChangeText={(t) => form.setValue('description', t)} error={form.errors.description} multiline />
         <View style={styles.gapSm}>
@@ -80,7 +103,6 @@ function ProductForm({ existing }: { existing?: Product }) {
         </View>
         <TextField label="Price (₹)" value={v.price} onChangeText={(t) => form.setValue('price', t)} error={form.errors.price} keyboardType="decimal-pad" />
         <TextField label="Stock quantity" value={v.stockQuantity} onChangeText={(t) => form.setValue('stockQuantity', t)} error={form.errors.stockQuantity} keyboardType="number-pad" />
-        <TextField label="Emoji" value={v.imageEmoji} onChangeText={(t) => form.setValue('imageEmoji', t)} error={form.errors.imageEmoji} maxLength={8} hint="The shop's app shows an emoji instead of a photo." />
         <TextField label="Age suitability (optional)" value={v.ageSuitability} onChangeText={(t) => form.setValue('ageSuitability', t)} error={form.errors.ageSuitability} />
         <TextField label="Safety warning (optional)" value={v.warnings} onChangeText={(t) => form.setValue('warnings', t)} error={form.errors.warnings} multiline />
         <TextField label="Expiry date (optional)" value={v.expiryDate} onChangeText={(t) => form.setValue('expiryDate', t)} error={form.errors.expiryDate} hint="YYYY-MM-DD" autoCapitalize="none" keyboardType="numbers-and-punctuation" />
@@ -95,6 +117,7 @@ function ProductForm({ existing }: { existing?: Product }) {
         ) : null}
       </View>
       <Button title={existing ? 'Save changes' : 'Add product'} onPress={() => void submit()} loading={busy} />
+      {existing ? <Button title="Delete product" variant="danger" onPress={remove} disabled={busy} /> : null}
     </Screen>
   );
 }

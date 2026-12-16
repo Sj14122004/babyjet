@@ -14,7 +14,7 @@ export const productFormSchema = z.object({
     .string()
     .trim()
     .refine((v) => /^\d+$/.test(v), 'Enter a whole number of 0 or more'),
-  imageEmoji: z.string().trim().max(8, 'Use a single emoji'),
+  image: z.string(),
   ageSuitability: z.string().trim().max(80, 'Too long'),
   warnings: z.string().trim().max(400, 'Too long'),
   expiryDate: z
@@ -31,7 +31,7 @@ export interface ProductPayload {
   category: string;
   price: number;
   stockQuantity: number;
-  imageEmoji?: string;
+  image?: string;
   ageSuitability?: string;
   warnings?: string;
   expiryDate?: string;
@@ -44,7 +44,7 @@ export function toProductPayload(form: ProductForm): ProductPayload {
     category: form.category,
     price: Number(form.price),
     stockQuantity: Number(form.stockQuantity),
-    ...(form.imageEmoji ? { imageEmoji: form.imageEmoji } : {}),
+    image: form.image,
     ageSuitability: form.ageSuitability,
     warnings: form.warnings,
     ...(form.expiryDate ? { expiryDate: form.expiryDate } : {}),

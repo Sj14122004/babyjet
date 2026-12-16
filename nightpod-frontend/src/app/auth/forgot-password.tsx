@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
 import { StyleSheet } from 'react-native';
 import { AuthScreen } from '@/components/AuthScreen';
 import { AppText } from '@/components/ui/AppText';
@@ -21,10 +22,11 @@ export default function ForgotPassword() {
           Password reset isn&apos;t available yet
         </AppText>
         <AppText muted center>
-          Resetting a password from the app isn&apos;t supported right now. Please contact BabyJet support and they can help you get back in.
+          Resetting a password from the app isn&apos;t supported right now. Send us a message with the email address of your account, and we will help you get back in.
         </AppText>
       </Card>
-      {isDialable(SUPPORT_PHONE) ? <Button title="Call support" onPress={() => void callNumber(SUPPORT_PHONE)} /> : null}
+      <Button title="Send a message" onPress={() => router.push('/contact')} />
+      {isDialable(SUPPORT_PHONE) ? <Button title="Call support" variant="secondary" onPress={() => void callNumber(SUPPORT_PHONE)} /> : null}
     </AuthScreen>
   );
 }

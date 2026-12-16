@@ -10,9 +10,11 @@ interface Props extends Omit<TextInputProps, 'style'> {
   label: string;
   error?: string;
   hint?: string;
+  /** Starting height of a multi-line field. */
+  lines?: number;
 }
 
-export function TextField({ label, error, hint, secureTextEntry, multiline, ...rest }: Props) {
+export function TextField({ label, error, hint, secureTextEntry, multiline, lines = 4, ...rest }: Props) {
   const p = useTheme();
   const [hidden, setHidden] = useState(true);
   const [focused, setFocused] = useState(false);
@@ -35,7 +37,7 @@ export function TextField({ label, error, hint, secureTextEntry, multiline, ...r
           secureTextEntry={isPassword && hidden}
           accessibilityLabel={label}
           placeholderTextColor={p.textMuted}
-          style={[styles.input, { color: p.text }, multiline && styles.inputMultiline, noOutline]}
+          style={[styles.input, { color: p.text }, multiline && [styles.inputMultiline, { minHeight: lines * 24 }], noOutline]}
         />
         {isPassword ? (
           <Pressable
@@ -67,6 +69,6 @@ const styles = StyleSheet.create({
   field: { borderWidth: 1, borderRadius: radius.md, minHeight: TOUCH + 4, flexDirection: 'row', alignItems: 'center' },
   multiline: { alignItems: 'flex-start' },
   input: { flex: 1, minWidth: 0, fontFamily: font.regular, fontSize: fontSize.body, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, minHeight: TOUCH - 4 },
-  inputMultiline: { minHeight: 96, textAlignVertical: 'top' },
+  inputMultiline: { textAlignVertical: 'top' },
   eye: { paddingHorizontal: spacing.md, minHeight: TOUCH + 4, justifyContent: 'center' },
 });

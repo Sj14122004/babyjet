@@ -1,6 +1,6 @@
 // Mirrors the response shapes of the existing BabyJet backend (ricoz/backend).
-// 'delivery' is reserved: the current backend only issues 'parent' and 'admin'.
-export type Role = 'parent' | 'admin' | 'delivery';
+// 'editor' looks after the website content only. 'delivery' is reserved and has no tools yet.
+export type Role = 'parent' | 'admin' | 'editor' | 'delivery';
 
 export type OrderStatus =
   | 'PENDING'
@@ -29,7 +29,8 @@ export interface Product {
   category: Category;
   price: number;
   stockQuantity: number;
-  imageEmoji: string;
+  /** "/media/<id>" of an uploaded photo, or empty. */
+  image?: string;
   ageSuitability: string;
   warnings: string;
   expiryDate?: string;
@@ -39,7 +40,6 @@ export interface Product {
 export interface OrderItem {
   product: string;
   name: string;
-  imageEmoji?: string;
   quantity: number;
   unitPrice: number;
 }
@@ -76,7 +76,8 @@ export interface CartItem {
   productId: string;
   name: string;
   price: number;
-  emoji: string;
+  image?: string;
+  category?: Category;
   stock: number;
   quantity: number;
 }

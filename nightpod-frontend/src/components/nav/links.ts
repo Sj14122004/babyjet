@@ -25,8 +25,14 @@ export const ADMIN_LINKS: NavLink[] = [
   { name: 'index', title: 'Dashboard', href: '/admin', on: 'speedometer', off: 'speedometer-outline' },
   { name: 'orders', title: 'Requests', href: '/admin/orders', on: 'receipt', off: 'receipt-outline', also: ['/admin/order/'] },
   { name: 'inventory', title: 'Inventory', href: '/admin/inventory', on: 'cube', off: 'cube-outline', also: ['/admin/product/'] },
+  { name: 'website', title: 'Website', href: '/admin/website', on: 'globe', off: 'globe-outline', also: ['/admin/cms/'] },
   { name: 'reports', title: 'Reports', href: '/admin/reports', on: 'stats-chart', off: 'stats-chart-outline' },
   { name: 'account', title: 'Account', href: '/admin/account', on: 'person', off: 'person-outline' },
 ];
+
+/** Website editors see only these. The backend refuses everything else. */
+export const EDITOR_LINKS = ADMIN_LINKS.filter((l) => l.name === 'website' || l.name === 'account');
+/** Parts of the admin area that editors may not open. */
+export const isEditorPath = (path: string): boolean => /^\/admin\/(website|account|cms\/(page|items|media))(\/|$)/.test(path);
 
 export const isActiveLink = (link: NavLink, path: string): boolean => path === link.href || !!link.also?.some((x) => path.startsWith(x));

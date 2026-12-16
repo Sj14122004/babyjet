@@ -111,7 +111,7 @@ function Items({ order }: { order: Order }) {
       {order.items.map((i) => (
         <View key={`${i.product}`} style={styles.between}>
           <AppText style={styles.flex}>
-            {i.imageEmoji ?? ''} {i.name} ×{i.quantity}
+            {i.name} ×{i.quantity}
           </AppText>
           <AppText>{formatInr(i.unitPrice * i.quantity)}</AppText>
         </View>
@@ -141,7 +141,7 @@ function StockCheck({ order }: { order: Order }) {
           <View key={i.product} style={styles.gapSm}>
             <View style={styles.between}>
               <AppText style={styles.flex}>
-                {i.imageEmoji ?? ''} {i.name} ×{i.quantity}
+                {i.name} ×{i.quantity}
               </AppText>
               <AppText>{formatInr(i.unitPrice * i.quantity)}</AppText>
             </View>

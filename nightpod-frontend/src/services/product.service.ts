@@ -29,3 +29,5 @@ export const createProduct = (payload: ProductPayload): Promise<Product> =>
 
 export const updateProduct = (id: string, payload: Partial<ProductPayload> & { isActive?: boolean }): Promise<Product> =>
   request<Product>(`/products/${id}`, { method: 'PUT', body: payload });
+
+export const deleteProduct = (id: string): Promise<null> => request<null>(`/products/${id}`, { method: 'DELETE' });

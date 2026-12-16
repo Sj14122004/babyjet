@@ -6,11 +6,12 @@ import { StockBadge } from '@/components/ProductCard';
 import { AppText } from '@/components/ui/AppText';
 import { Banner } from '@/components/ui/Banner';
 import { Button } from '@/components/ui/Button';
+import { Photo } from '@/components/ui/Photo';
 import { QuantityStepper } from '@/components/ui/QuantityStepper';
 import { Screen } from '@/components/ui/Screen';
 import { ErrorState, LoadingView } from '@/components/ui/States';
+import { productPhoto } from '@/constants/photos';
 import { useCart } from '@/context/CartContext';
-import { useTheme } from '@/context/PreferencesContext';
 import { useLayout } from '@/hooks/useLayout';
 import { useRemote } from '@/hooks/useRemote';
 import { maxQuantityFor } from '@/lib/cart';
@@ -19,7 +20,6 @@ import * as productService from '@/services/product.service';
 import { radius, spacing } from '@/theme';
 
 export default function ProductDetail() {
-  const p = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const cart = useCart();
   const { wide } = useLayout();
@@ -43,8 +43,11 @@ export default function ProductDetail() {
   return (
     <Screen scroll edges={['left', 'right', 'bottom']} refreshing={remote.refreshing} onRefresh={remote.refresh}>
       <View style={wide ? styles.wide : styles.gap}>
-        <View style={[styles.hero, wide && styles.heroWide, { backgroundColor: p.surface }]}>
-          <AppText style={wide ? styles.emojiWide : styles.emoji}>{product.imageEmoji}</AppText>
+        <View style={[styles.gapSm, wide && styles.info]}>
+          <Photo source={productPhoto(product)} alt={product.name} style={[styles.hero, wide && styles.heroWide]} />
+          <AppText variant="caption" muted>
+            The picture is for illustration. The pack you receive may look different.
+          </AppText>
         </View>
         <View style={[styles.gap, wide && styles.info]}>
           <AppText variant={wide ? 'display' : 'title'}>{product.name}</AppText>
@@ -87,10 +90,9 @@ export default function ProductDetail() {
 }
 
 const styles = StyleSheet.create({
-  hero: { height: 220, borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center' },
-  heroWide: { flex: 1, height: 480, borderRadius: radius.xl },
-  emoji: { fontSize: 108, lineHeight: 132 },
-  emojiWide: { fontSize: 200, lineHeight: 244 },
+  hero: { width: '100%', height: 260, borderRadius: radius.lg },
+  heroWide: { height: 480, borderRadius: radius.xl },
+  gapSm: { gap: spacing.sm },
   wide: { flexDirection: 'row', alignItems: 'flex-start', gap: 48 },
   info: { flex: 1, paddingTop: spacing.sm },
   gap: { gap: spacing.md },

@@ -9,7 +9,7 @@ export interface Report {
   deliveredValue: number;
   averageDeliveredValue: number;
   /** Delivered units per product name, highest first. */
-  topProducts: { name: string; emoji: string; units: number }[];
+  topProducts: { name: string; units: number }[];
   lowStock: Product[];
 }
 
@@ -18,10 +18,10 @@ export function buildReport(orders: Order[], products: Product[]): Report {
   const delivered = orders.filter((o) => o.status === 'DELIVERED');
   const deliveredValue = delivered.reduce((sum, o) => sum + o.totalAmount, 0);
 
-  const units = new Map<string, { name: string; emoji: string; units: number }>();
+  const units = new Map<string, { name: string; units: number }>();
   for (const o of delivered) {
     for (const i of o.items) {
-      const row = units.get(i.product) ?? { name: i.name, emoji: i.imageEmoji ?? '', units: 0 };
+      const row = units.get(i.product) ?? { name: i.name, units: 0 };
       row.units += i.quantity;
       units.set(i.product, row);
     }

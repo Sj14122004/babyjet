@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { ApiError, errorMessage } from '@/api/client';
 import { AuthScreen } from '@/components/AuthScreen';
+import { TextLink } from '@/components/site/SiteLink';
 import { AppText } from '@/components/ui/AppText';
 import { Banner } from '@/components/ui/Banner';
 import { Button } from '@/components/ui/Button';
@@ -46,9 +47,16 @@ export default function Register() {
         <TextField label="Confirm password" value={form.values.confirmPassword} onChangeText={(v) => form.setValue('confirmPassword', v)} error={form.errors.confirmPassword} secureTextEntry autoCapitalize="none" autoComplete="new-password" textContentType="newPassword" onSubmitEditing={() => void submit()} />
       </View>
       <Button title="Create account" onPress={() => void submit()} loading={busy} />
+      <View style={styles.legal}>
+        <AppText variant="small" muted>
+          By creating an account you agree to our
+        </AppText>
+        <TextLink href="/terms">Terms of service</TextLink>
+        <TextLink href="/privacy">Privacy policy</TextLink>
+      </View>
       <Button title="I already have an account" variant="ghost" onPress={() => router.replace('/auth/login')} />
     </AuthScreen>
   );
 }
 
-const styles = StyleSheet.create({ form: { gap: spacing.md } });
+const styles = StyleSheet.create({ form: { gap: spacing.md }, legal: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', columnGap: spacing.sm } });

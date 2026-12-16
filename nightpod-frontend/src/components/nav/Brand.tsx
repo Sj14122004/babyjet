@@ -1,14 +1,29 @@
-import { StyleSheet, View } from 'react-native';
+import { Link } from 'expo-router';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { spacing } from '@/theme';
 import { AppText } from '../ui/AppText';
 import { BrandMark } from './BrandMark';
 
-export function Brand() {
-  return (
+interface Props {
+  color?: string;
+  /** On the website, the logo leads back to the home page. */
+  link?: boolean;
+}
+
+export function Brand({ color, link }: Props) {
+  const logo = (
     <View style={styles.row}>
       <BrandMark size={40} />
-      <AppText style={styles.name}>BabyJet</AppText>
+      <AppText color={color} style={styles.name}>
+        BabyJet
+      </AppText>
     </View>
+  );
+  if (!link || Platform.OS !== 'web') return logo;
+  return (
+    <Link href="/" asChild>
+      <Pressable accessibilityLabel="BabyJet home page">{logo}</Pressable>
+    </Link>
   );
 }
 

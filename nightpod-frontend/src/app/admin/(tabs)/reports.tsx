@@ -63,7 +63,7 @@ export default function Reports() {
                 <AppText muted>No delivered requests yet.</AppText>
               ) : (
                 r.topProducts.map((t) => (
-                  <PriceRow key={t.name} label={`${t.emoji} ${t.name}`.trim()} value={`${t.units} units`} />
+                  <PriceRow key={t.name} label={t.name} value={`${t.units} units`} />
                 ))
               )}
             </Card>
@@ -82,7 +82,7 @@ export default function Reports() {
               {r.lowStock.length === 0 ? (
                 <AppText muted>Every enabled product is well stocked.</AppText>
               ) : (
-                r.lowStock.map((x) => <PriceRow key={x._id} label={`${x.imageEmoji} ${x.name}`} value={`${x.stockQuantity} left`} />)
+                r.lowStock.map((x) => <PriceRow key={x._id} label={x.name} value={`${x.stockQuantity} left`} />)
               )}
             </Card>
           </>

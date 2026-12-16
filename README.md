@@ -7,7 +7,7 @@ Baby supplies from a local shop, day or night. Parents send a request; the shop 
 | [`nightpod-frontend`](nightpod-frontend) | Expo app for Android, iOS and the web |
 | [`nightpod-backend`](nightpod-backend) | Express + MongoDB API |
 
-Website: https://nightpod-frontend.vercel.app
+Website: https://babyjet.cv
 
 ## Run it locally
 
@@ -27,6 +27,32 @@ npx expo start
 
 `node src/seed.js` in the backend adds sample products and two demo accounts. It **deletes existing products first**,
 so never run it against a live database.
+
+## The website and its content
+
+The web version opens on a public site: home, about, services and products, blog, careers, contact, clients, reviews,
+FAQs, privacy and terms. The phone app opens on the shop; the same pages are linked from Account.
+
+Everything on those pages is edited in the app, under **Admin → Website**. No code change or new deploy is needed.
+
+| Role | Can do |
+| --- | --- |
+| `parent` | Shop and track their own requests |
+| `editor` | Edit website pages, lists and pictures. Cannot see orders, messages or job applications |
+| `admin` | Everything, including prices, messages, CVs and team access |
+
+To add an editor, ask them to create an account, then choose their role under **Website → Team access**.
+
+```bash
+cd nightpod-backend
+node src/seed-content.js   # first services, FAQs and articles. Skips a list that already has entries
+node src/seed-photos.js    # pictures for products and articles that have none
+npm test                   # needs a local MongoDB; uses its own temporary database
+```
+
+- The fields of every page and list are defined once, in `nightpod-backend/src/cms/schema.js`. The admin forms are built from it.
+- Pictures (JPG, PNG, WebP) and CVs (PDF) are limited to 3 MB and stored in MongoDB. CVs are private.
+- The product and page pictures in this repository are generated illustrations, not photos of the real packs.
 
 ## Deploy
 

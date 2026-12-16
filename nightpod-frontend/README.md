@@ -9,6 +9,7 @@ Three role areas, chosen from the account's role after sign-in:
 | --- | --- | --- |
 | `parent` | Browse, cart, addresses, send request, track, cancel while pending | Working against the backend |
 | `admin` | Dashboard, confirm/reject/prepare/dispatch/deliver, inventory, reports | Working against the backend |
+| `editor` | Website pages, lists and pictures | Working against the backend |
 | `delivery` | Delivery tools | Guarded area only. The backend has no delivery role yet (see `docs/BACKEND_GAPS.md`) |
 
 ## Run it
@@ -64,8 +65,8 @@ Apple and Google accounts.
 ## How it is organised
 
 ```
-src/app/            Expo Router routes: auth/, parent/, admin/, delivery/ (each guarded by role)
-src/components/     ui/ primitives, order/ and product components
+src/app/            Expo Router routes: (site)/ public website, auth/, parent/, admin/, delivery/ (each guarded by role)
+src/components/     ui/ primitives, site/ public pages, cms/ website editor, order/ and product components
 src/context/        Auth, Cart, Addresses, Preferences (theme, alerts)
 src/api/            fetch client + secure session storage
 src/services/       one file per backend resource (auth, products, orders)
