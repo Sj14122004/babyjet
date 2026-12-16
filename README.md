@@ -1,6 +1,6 @@
-# NightPod
+# BabyJet
 
-Night-time baby supplies from a local shop. Parents send a request; the shop confirms stock and price, then delivers.
+Baby supplies from a local shop, day or night. Parents send a request; the shop confirms stock and price, then delivers.
 
 | Folder | What it is |
 | --- | --- |

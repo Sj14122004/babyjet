@@ -37,14 +37,14 @@ export function AccountContent({ links = [], alertsLabel }: { links?: AccountLin
     if (!on) return setAlertsEnabled(false);
     const granted = await requestAlertPermission();
     if (granted) return setAlertsEnabled(true);
-    showAlert('Notifications are turned off', 'To get order alerts, allow notifications for NightPod in your phone settings.', Platform.OS === 'web' ? undefined : [
+    showAlert('Notifications are turned off', 'To get order alerts, allow notifications for BabyJet in your phone settings.', Platform.OS === 'web' ? undefined : [
       { text: 'Not now', style: 'cancel' },
       { text: 'Open settings', onPress: () => void Linking.openSettings() },
     ]);
   };
 
   const confirmLogout = () =>
-    showAlert('Sign out?', 'You will need to sign in again to use NightPod.', [
+    showAlert('Sign out?', 'You will need to sign in again to use BabyJet.', [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Sign out', style: 'destructive', onPress: () => void logout() },
     ]);

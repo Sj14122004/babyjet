@@ -1,6 +1,6 @@
-# NightPod mobile app
+# BabyJet mobile app
 
-React Native + Expo (SDK 58) + TypeScript app for Android and iOS. It talks to the **existing NightPod
+React Native + Expo (SDK 58) + TypeScript app for Android and iOS. It talks to the **existing BabyJet
 backend** (`ricoz/backend`) and does not replace or change it. English only, light and dark themes.
 
 Three role areas, chosen from the account's role after sign-in:

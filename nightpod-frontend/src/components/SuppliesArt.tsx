@@ -1,9 +1,9 @@
-import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, View } from 'react-native';
 import { useTheme } from '@/context/PreferencesContext';
+import { BrandMark } from './nav/BrandMark';
 import { AppText } from './ui/AppText';
 
-/** The night kit: a bottle under the moon with the other supplies around it. Decorative only. */
+/** A bottle with the BabyJet mark and the other supplies around it. Decorative only. */
 export function SuppliesArt({ size }: { size: number }) {
   const p = useTheme();
   const items = [
@@ -28,8 +28,8 @@ export function SuppliesArt({ size }: { size: number }) {
           <AppText style={{ fontSize: size * i.s * 0.52, lineHeight: size * i.s * 0.68 }}>{i.emoji}</AppText>
         </View>
       ))}
-      <View style={[styles.center, { left: size * 0.7, top: size * 0.06, width: size * 0.25, height: size * 0.25, borderRadius: size, backgroundColor: p.ink }]}>
-        <Ionicons name="moon" size={size * 0.12} color={p.onInk} />
+      <View style={[styles.center, { left: size * 0.7, top: size * 0.06, width: size * 0.25, height: size * 0.25 }]}>
+        <BrandMark size={size * 0.25} />
       </View>
     </View>
   );

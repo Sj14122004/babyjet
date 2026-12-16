@@ -15,7 +15,7 @@ mongoose
   .then(() => {
     console.log('MongoDB connected');
     app.listen(PORT, '0.0.0.0', () => {
-      console.log(`NightPod backend running on http://0.0.0.0:${PORT}`);
+      console.log(`BabyJet backend running on http://0.0.0.0:${PORT}`);
       console.log(`Health check: http://localhost:${PORT}/api/health`);
     });
   })

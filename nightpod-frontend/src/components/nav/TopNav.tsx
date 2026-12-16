@@ -23,7 +23,7 @@ export function TopNav({ links, badges = {} }: { links: NavLink[]; badges?: Reco
   return (
     <View style={{ backgroundColor: p.background }}>
       <View style={styles.bar}>
-        <Pressable accessibilityRole="link" accessibilityLabel="NightPod home" onPress={() => go(links[0]!.href)}>
+        <Pressable accessibilityRole="link" accessibilityLabel="BabyJet home" onPress={() => go(links[0]!.href)}>
           <Brand />
         </Pressable>
         <View role="navigation" style={[styles.links, { backgroundColor: p.surface }]}>

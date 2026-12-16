@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "NightPod",
+    "name": "BabyJet",
     "slug": "nightpod",
     "scheme": "nightpod",
     "version": "1.0.0",
@@ -10,7 +10,7 @@
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#30234B"
+      "backgroundColor": "#0B7683"
     },
     "ios": {
       "supportsTablet": false,
@@ -19,12 +19,15 @@
     "android": {
       "package": "com.nightpod.mobile",
       "adaptiveIcon": {
-        "backgroundColor": "#30234B",
+        "backgroundColor": "#0B7683",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
     },
     "plugins": [
       "expo-router",
@@ -33,7 +36,7 @@
       [
         "expo-notifications",
         {
-          "color": "#6D477B"
+          "color": "#0B7683"
         }
       ]
     ],

@@ -8,7 +8,7 @@ import { radius, spacing } from '@/theme';
 import { AppText } from './ui/AppText';
 import { Button } from './ui/Button';
 
-/** NightPod delivers supplies only. This notice is shown wherever a parent might mistake it for medical help. */
+/** BabyJet delivers supplies only. This notice is shown wherever a parent might mistake it for medical help. */
 export function EmergencyNotice({ compact }: { compact?: boolean }) {
   const p = useTheme();
   const { wide } = useLayout();
@@ -23,7 +23,7 @@ export function EmergencyNotice({ compact }: { compact?: boolean }) {
             Medical emergency?
           </AppText>
           <AppText variant="small">
-            NightPod delivers baby supplies only. It is not a medical service and cannot give medical advice. If your baby needs urgent care, call {EMERGENCY_NUMBER} now.
+            BabyJet delivers baby supplies only. It is not a medical service and cannot give medical advice. If your baby needs urgent care, call {EMERGENCY_NUMBER} now.
           </AppText>
         </View>
       </View>

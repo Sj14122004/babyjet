@@ -25,7 +25,7 @@ export default function Welcome() {
       )}
       <View style={styles.copy}>
         <AppText variant="display" center={!wide} style={wide && styles.big}>
-          Baby essentials, even when the shops are closed
+          Baby essentials, delivered day or night
         </AppText>
         <AppText muted center={!wide}>
           Send a request and your local shop checks stock, confirms the price and gets it to you.

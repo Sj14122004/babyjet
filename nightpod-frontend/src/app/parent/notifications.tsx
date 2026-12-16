@@ -41,7 +41,7 @@ export default function Notifications() {
     const granted = await requestAlertPermission();
     setBusy(false);
     if (granted) setAlertsEnabled(true);
-    else showAlert('Notifications are turned off', 'Allow notifications for NightPod in your phone settings to get order alerts.');
+    else showAlert('Notifications are turned off', 'Allow notifications for BabyJet in your phone settings to get order alerts.');
   };
 
   return (

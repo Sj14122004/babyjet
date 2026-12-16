@@ -48,7 +48,7 @@ async function loadOwnPendingOrder(req, res, orderId) {
 }
 
 // POST /api/payments/create-order
-// Creates (or reuses) a Razorpay order for a NightPod order that is PENDING
+// Creates (or reuses) a Razorpay order for a BabyJet order that is PENDING
 router.post('/create-order', requireAuth, async (req, res) => {
   try {
     const razorpay = getRazorpay();

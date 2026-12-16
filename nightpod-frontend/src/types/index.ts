@@ -1,4 +1,4 @@
-// Mirrors the response shapes of the existing NightPod backend (ricoz/backend).
+// Mirrors the response shapes of the existing BabyJet backend (ricoz/backend).
 // 'delivery' is reserved: the current backend only issues 'parent' and 'admin'.
 export type Role = 'parent' | 'admin' | 'delivery';
 

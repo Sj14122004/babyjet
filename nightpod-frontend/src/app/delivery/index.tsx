@@ -26,7 +26,7 @@ export default function DeliveryHome() {
           Delivery tools aren&apos;t available yet
         </AppText>
         <AppText muted center>
-          Assigned deliveries, pickup confirmation, delivery updates and failed-delivery reports need support from the NightPod server, which is not in place yet.
+          Assigned deliveries, pickup confirmation, delivery updates and failed-delivery reports need support from the BabyJet server, which is not in place yet.
         </AppText>
       </Card>
       <Banner tone="info" message="Until then, shop staff update delivery progress from the shop app." />

@@ -38,7 +38,7 @@ async function seed() {
 
   await User.deleteMany({ email: { $in: ['admin@nightpod.com', 'parent@nightpod.com'] } });
   await User.create([
-    { name: 'NightPod Admin', email: 'admin@nightpod.com', password: adminPassword, role: 'admin' },
+    { name: 'BabyJet Admin', email: 'admin@nightpod.com', password: adminPassword, role: 'admin' },
     { name: 'Test Parent', email: 'parent@nightpod.com', password: parentPassword, role: 'parent' },
   ]);
   console.log(`Seeded users: admin@nightpod.com / ${adminPassword}, parent@nightpod.com / ${parentPassword}`);

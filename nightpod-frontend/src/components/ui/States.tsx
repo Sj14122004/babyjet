@@ -23,7 +23,7 @@ interface EmptyProps {
   onAction?: () => void;
 }
 
-export function EmptyState({ icon = 'moon-outline', title, message, actionLabel, onAction }: EmptyProps) {
+export function EmptyState({ icon = 'cube-outline', title, message, actionLabel, onAction }: EmptyProps) {
   const p = useTheme();
   return (
     <View style={styles.center}>

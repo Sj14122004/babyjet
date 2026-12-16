@@ -62,7 +62,7 @@ function Gate() {
   if (!ready || state.status === 'loading') {
     return (
       <View style={[styles.fill, { backgroundColor: palette.background }]}>
-        <LoadingView label="Starting NightPod…" />
+        <LoadingView label="Starting BabyJet…" />
       </View>
     );
   }
@@ -83,7 +83,7 @@ function Gate() {
   if (state.status === 'signedIn' && !isKnownRole(state.user.role)) {
     return (
       <View style={[styles.fill, { backgroundColor: palette.background }]}>
-        <ErrorState message="This account type isn't supported in the NightPod app." />
+        <ErrorState message="This account type isn't supported in the BabyJet app." />
         <View style={styles.signOut}>
           <Button title="Sign out" variant="secondary" onPress={() => void logout()} />
         </View>

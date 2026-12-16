@@ -79,7 +79,7 @@ export default function ParentHome() {
       <LinearGradient colors={p.heroGradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0.6 }} style={[styles.hero, wide && styles.heroWide]}>
         <View style={styles.heroCopy}>
           <AppText variant={wide ? 'display' : 'title'} style={wide && styles.heroBig}>
-            Out of something tonight?
+            Running low on something?
           </AppText>
           <AppText variant={wide ? 'body' : 'small'} muted>
             Send a request now and the shop confirms what is in stock.

@@ -21,7 +21,7 @@ export default function ForgotPassword() {
           Password reset isn&apos;t available yet
         </AppText>
         <AppText muted center>
-          Resetting a password from the app isn&apos;t supported right now. Please contact NightPod support and they can help you get back in.
+          Resetting a password from the app isn&apos;t supported right now. Please contact BabyJet support and they can help you get back in.
         </AppText>
       </Card>
       {isDialable(SUPPORT_PHONE) ? <Button title="Call support" onPress={() => void callNumber(SUPPORT_PHONE)} /> : null}
