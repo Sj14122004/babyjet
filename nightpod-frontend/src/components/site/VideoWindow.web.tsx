@@ -1,7 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import { usePathname } from 'expo-router';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { loadVideo } from '@/lib/loadVideo';
 
+/** Files on the website itself, played when the copy from the database is not there yet or cannot be loaded. */
 const FULL = '/video/babyjet.mp4';
 const PREVIEW = '/video/babyjet-preview.mp4';
 const POSTER = '/video/babyjet.jpg';
@@ -25,6 +27,25 @@ export function VideoWindowProvider({ children }: { children: ReactNode }) {
   const [large, setLarge] = useState(false);
   const [closed, setClosed] = useState(wasClosed);
   const [seen, setSeen] = useState(false);
+  const [preview, setPreview] = useState<string>();
+  const [full, setFull] = useState(FULL);
+
+  // Starts as soon as the website opens: first the small video, then the full one, ready for a click.
+  useEffect(() => {
+    let left = false;
+    (async () => {
+      const small = await loadVideo('babyjet-preview').catch(() => PREVIEW);
+      if (left) return;
+      setPreview(small);
+      // Visitors who asked their browser to save data download the full video only when they open it.
+      if ((navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return;
+      const large = await loadVideo('babyjet').catch(() => FULL);
+      if (!left) setFull(large);
+    })();
+    return () => {
+      left = true;
+    };
+  }, []);
 
   const open = useCallback(() => {
     setSeen(true);
@@ -44,9 +65,10 @@ export function VideoWindowProvider({ children }: { children: ReactNode }) {
     <Ctx.Provider value={value}>
       {children}
       <style>{CSS}</style>
-      {path === '/' && !closed && !large ? <SmallWindow calm={seen} onMaximize={open} onClose={close} /> : null}
+      {path === '/' && !closed && !large ? <SmallWindow src={preview} calm={seen} onMaximize={open} onClose={close} /> : null}
       {large ? (
         <LargeWindow
+          src={full}
           onMinimize={() => setLarge(false)}
           onClose={() => {
             setLarge(false);
@@ -59,15 +81,15 @@ export function VideoWindowProvider({ children }: { children: ReactNode }) {
 }
 
 /** `calm`: the visitor has already opened the video, so the window stops moving. */
-function SmallWindow({ calm, onMaximize, onClose }: { calm: boolean; onMaximize: () => void; onClose: () => void }) {
+function SmallWindow({ src, calm, onMaximize, onClose }: { src?: string; calm: boolean; onMaximize: () => void; onClose: () => void }) {
   const video = useRef<HTMLVideoElement>(null);
   useEffect(() => {
     const el = video.current;
-    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!el || !src || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     // React does not write the muted attribute, and browsers only start silent videos by themselves.
     el.muted = true;
     el.play().catch(() => undefined);
-  }, []);
+  }, [src]);
   return (
     <aside aria-label="BabyJet video" className={calm ? 'bj-mini bj-calm' : 'bj-mini'}>
       <div className="bj-float">
@@ -82,7 +104,7 @@ function SmallWindow({ calm, onMaximize, onClose }: { calm: boolean; onMaximize:
         </div>
         {/* The Maximize button does the same, so keyboards and screen readers skip this one. */}
         <button type="button" className="bj-screen" tabIndex={-1} aria-hidden onClick={onMaximize}>
-          <video ref={video} src={PREVIEW} poster={POSTER} muted loop playsInline preload="metadata" />
+          <video ref={video} src={src} poster={POSTER} muted loop playsInline preload="metadata" />
           <span className="bj-play">
             <Ionicons name="play" size={22} color="#06363B" />
           </span>
@@ -93,8 +115,10 @@ function SmallWindow({ calm, onMaximize, onClose }: { calm: boolean; onMaximize:
 }
 
 /** Escape and a click outside minimize it. Only the Close button also removes the small window. */
-function LargeWindow({ onMinimize, onClose }: { onMinimize: () => void; onClose: () => void }) {
+function LargeWindow({ src, onMinimize, onClose }: { src: string; onMinimize: () => void; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  // Keep playing the same copy when the other one arrives, or the video would start again.
+  const [playing] = useState(src);
   useEffect(() => {
     const el = dialog.current;
     if (el && !el.open) el.showModal();
@@ -110,7 +134,7 @@ function LargeWindow({ onMinimize, onClose }: { onMinimize: () => void; onClose:
           <Ionicons name="close" size={22} color="#fff" />
         </button>
       </div>
-      <video src={FULL} poster={POSTER} controls autoPlay playsInline />
+      <video src={playing} poster={POSTER} controls autoPlay playsInline />
     </dialog>
   );
 }

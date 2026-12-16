@@ -47,6 +47,7 @@ To add an editor, ask them to create an account, then choose their role under **
 cd nightpod-backend
 node src/seed-content.js   # first services, FAQs and articles. Skips a list that already has entries
 node src/seed-photos.js    # pictures for products and articles that have none
+node src/seed-video.js     # the website video. Run it again after changing nightpod-frontend/public/video
 npm test                   # needs a local MongoDB; uses its own temporary database
 ```
 

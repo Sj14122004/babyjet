@@ -10,6 +10,8 @@ const { PAGES, KINDS } = require('../src/cms/schema');
 const defaults = require('../src/cms/defaults');
 const { cleanContent, parseVideo } = require('../src/cms/validate');
 const { seedContent } = require('../src/seed-content');
+const { PART_SIZE, storeVideo } = require('../src/seed-video');
+const { VideoPart } = require('../src/models/Video');
 
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 const PDF = Buffer.from('%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF');
@@ -208,4 +210,17 @@ test('products carry a photo, and only an uploaded one', async () => {
   assert.equal((await call('POST', '/products', { as: 'admin', body: { ...product, image: 'https://evil.com/x.png' } })).status, 400);
   assert.equal((await call('POST', '/products', { as: 'editor', body: product })).status, 403);
   assert.equal((await call('GET', '/site')).body.data.products.find((x) => x.name === 'Wipes').image, `/media/${'a'.repeat(24)}`);
+});
+
+test('a video is stored in parts that join up again, and a new version replaces the old one', async () => {
+  const file = Buffer.alloc(PART_SIZE + 1000, 'babyjet');
+  await storeVideo('demo', Buffer.from('old'));
+  await storeVideo('demo', file);
+  assert.equal(await VideoPart.countDocuments({ name: 'demo' }), 2);
+  const { version, parts, size } = (await call('GET', '/site/video/demo')).body.data;
+  const got = await Promise.all(Array.from({ length: parts }, (_, n) => call('GET', `/site/video/demo/${version}/${n}`)));
+  assert.equal(size, file.length);
+  assert.ok(Buffer.concat(got.map((x) => x.body)).equals(file));
+  assert.match(got[0].headers.get('cache-control'), /immutable/);
+  for (const path of ['nothing', `demo/${version}/2`, `demo/${version}/x`, 'demo/old/0']) assert.equal((await call('GET', `/site/video/${path}`)).status, 404, path);
 });

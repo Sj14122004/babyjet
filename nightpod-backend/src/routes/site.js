@@ -5,6 +5,7 @@ const defaults = require('../cms/defaults');
 const { readFile } = require('../cms/files');
 const { Page, Item, Media, Enquiry, Application } = require('../models/Content');
 const Product = require('../models/Product');
+const { Video, VideoPart } = require('../models/Video');
 const { isValidId, sendError } = require('../utils');
 
 const router = express.Router();
@@ -153,6 +154,36 @@ router.post('/applications', async (req, res) => {
     res.status(201).json({ success: true, data: null });
   } catch (err) {
     sendError(res, err, 'application error');
+  }
+});
+
+// GET /api/site/video/:name  — which version of the video is current, and in how many parts it comes
+router.get('/video/:name', async (req, res) => {
+  try {
+    const video = await Video.findOne({ name: req.params.name }).lean();
+    if (!video) return res.status(404).json({ success: false, message: 'Video not found.' });
+    const { version, parts, mime, size } = video;
+    res.set('Cache-Control', PUBLIC_CACHE).json({ success: true, data: { version, parts, mime, size } });
+  } catch (err) {
+    sendError(res, err, 'video error');
+  }
+});
+
+// GET /api/site/video/:name/:version/:n  — one part. It never changes, so browsers and Vercel keep it for a year.
+router.get('/video/:name/:version/:n', async (req, res) => {
+  try {
+    const { name, version, n } = req.params;
+    const part = /^\d{1,3}$/.test(n) && (await VideoPart.findOne({ name, version, n: Number(n) }));
+    if (!part) return res.status(404).json({ success: false, message: 'Video not found.' });
+    res.set({
+      'Content-Type': 'application/octet-stream',
+      'Content-Length': String(part.bytes.length),
+      'Cache-Control': 'public, max-age=31536000, s-maxage=31536000, immutable',
+      'X-Content-Type-Options': 'nosniff',
+    });
+    res.end(part.bytes);
+  } catch (err) {
+    sendError(res, err, 'video error');
   }
 });
 

@@ -7,6 +7,7 @@
     "dev": "nodemon src/index.js",
     "seed:content": "node src/seed-content.js",
     "seed:photos": "node src/seed-photos.js",
+    "seed:video": "node src/seed-video.js",
     "test": "node --test"
   },
   "dependencies": {
