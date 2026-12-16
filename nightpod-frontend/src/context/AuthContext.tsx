@@ -7,7 +7,8 @@ import type { User } from '@/types';
 
 export type AuthState =
   | { status: 'loading' }
-  | { status: 'signedOut'; notice?: string }
+  /** `byChoice`: the person pressed "Sign out", rather than never signing in or the session ending. */
+  | { status: 'signedOut'; notice?: string; byChoice?: boolean }
   | { status: 'unreachable'; message: string }
   | { status: 'signedIn'; user: User };
 
@@ -76,7 +77,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = useCallback(async () => {
     await authService.logout();
-    setState({ status: 'signedOut' });
+    setState({ status: 'signedOut', byChoice: true });
   }, []);
 
   const value = useMemo<AuthValue>(

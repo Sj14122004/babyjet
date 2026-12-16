@@ -4,14 +4,14 @@ import { TopNav } from '@/components/nav/TopNav';
 import { useAuth } from '@/context/AuthContext';
 import { useCart } from '@/context/CartContext';
 import { useStackOptions } from '@/hooks/useStackOptions';
-import { homeFor, isKnownRole } from '@/lib/roles';
+import { homeFor, isKnownRole, signedOutHref } from '@/lib/roles';
 import { OrderAlerts } from '@/notifications/OrderAlerts';
 
 export default function ParentLayout() {
   const { state } = useAuth();
   const options = useStackOptions();
   const { count } = useCart();
-  if (state.status !== 'signedIn') return <Redirect href="/auth/welcome" />;
+  if (state.status !== 'signedIn') return <Redirect href={signedOutHref(state)} />;
   if (state.user.role !== 'parent') {
     return <Redirect href={isKnownRole(state.user.role) ? homeFor(state.user.role) : '/auth/welcome'} />;
   }
