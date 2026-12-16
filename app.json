@@ -1,0 +1,52 @@
+{
+  "expo": {
+    "name": "NightPod",
+    "slug": "nightpod",
+    "scheme": "nightpod",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#30234B"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.nightpod.mobile"
+    },
+    "android": {
+      "package": "com.nightpod.mobile",
+      "adaptiveIcon": {
+        "backgroundColor": "#30234B",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      "expo-secure-store",
+      [
+        "expo-notifications",
+        {
+          "color": "#6D477B"
+        }
+      ]
+    ],
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "c91bf1ba-1af3-42ff-96fe-b4a0eb076352"
+      }
+    },
+    "owner": "14122004ssjj"
+  }
+}
