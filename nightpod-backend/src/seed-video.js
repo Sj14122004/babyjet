@@ -1,7 +1,7 @@
 /**
- * Stores the website's videos in the database:
+ * Stores the website's video in the database:
  *   node src/seed-video.js
- * Run it again after changing a file in nightpod-frontend/public/video.
+ * Run it again after changing that file.
  */
 require('dotenv').config();
 const crypto = require('crypto');
@@ -10,7 +10,7 @@ const path = require('path');
 const mongoose = require('mongoose');
 const { Video, VideoPart } = require('./models/Video');
 
-const FOLDER = path.join(__dirname, '..', '..', 'nightpod-frontend', 'public', 'video');
+const FILE = path.join(__dirname, '..', '..', 'nightpod-frontend', 'public', 'video', 'babyjet.mp4');
 const PART_SIZE = 2 * 1024 * 1024;
 
 async function storeVideo(name, file) {
@@ -31,10 +31,8 @@ if (require.main === module) {
   mongoose
     .connect(process.env.MONGODB_URI, { dbName: process.env.MONGODB_DB_NAME ?? 'nightpod' })
     .then(async () => {
-      for (const name of ['babyjet-preview', 'babyjet']) {
-        const { parts } = await storeVideo(name, fs.readFileSync(path.join(FOLDER, `${name}.mp4`)));
-        console.log(`${name}: stored in ${parts} part(s)`);
-      }
+      const { parts } = await storeVideo('babyjet', fs.readFileSync(FILE));
+      console.log(`Video stored in ${parts} part(s)`);
     })
     .then(() => mongoose.disconnect())
     .catch((err) => {

@@ -59,5 +59,5 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
 
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.md, padding: spacing.xl },
-  action: { alignSelf: 'stretch', marginTop: spacing.sm },
+  action: { alignSelf: 'center', width: '100%', maxWidth: 320, marginTop: spacing.sm },
 });

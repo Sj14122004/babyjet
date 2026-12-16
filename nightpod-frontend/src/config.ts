@@ -12,7 +12,15 @@ export function resolveApiUrl(url: string, origin: string | undefined = globalTh
   return clean.startsWith('/') && origin ? `${origin}${clean}` : clean;
 }
 
-export const API_URL = resolveApiUrl(rawApiUrl);
+/**
+ * During development the website and the backend run on the same computer. Its network address changes with
+ * the Wi-Fi, so the browser uses the address the page itself was opened with.
+ */
+export function devApiUrl(url: string, host: string | undefined): string {
+  return host ? url.replace(/^http:\/\/(?:192\.168|10|172)\.[\d.]+(?=[:/])/, `http://${host}`) : url;
+}
+
+export const API_URL = __DEV__ ? devApiUrl(resolveApiUrl(rawApiUrl), globalThis.location?.hostname) : resolveApiUrl(rawApiUrl);
 export const SHOP_PHONE = (process.env.EXPO_PUBLIC_SHOP_PHONE ?? '').trim();
 export const SUPPORT_PHONE = (process.env.EXPO_PUBLIC_SUPPORT_PHONE ?? '').trim();
 

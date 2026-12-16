@@ -1,9 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import { usePathname } from 'expo-router';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useTheme } from '@/context/PreferencesContext';
 import { loadVideo } from '@/lib/loadVideo';
 
-/** Files on the website itself, played when the copy from the database is not there yet or cannot be loaded. */
+/** Files on the website itself. The full one is played while the copy from the database is not there yet. */
 const FULL = '/video/babyjet.mp4';
 const PREVIEW = '/video/babyjet-preview.mp4';
 const POSTER = '/video/babyjet.jpg';
@@ -11,7 +12,20 @@ const POSTER = '/video/babyjet.jpg';
 const CLOSED = 'babyjet.video.closed';
 
 const Ctx = createContext<{ open: () => void }>({ open: () => undefined });
-export const useVideoWindow = () => useContext(Ctx);
+
+/** The header's button, with colours that travel around its edge. */
+export function WatchVideoButton({ title }: { title: string }) {
+  const { open } = useContext(Ctx);
+  const p = useTheme();
+  return (
+    <button type="button" className="bj-watch bj-colors" aria-label="Watch video" style={{ color: p.text, ['--bj-fill' as string]: p.surface }} onClick={open}>
+      <span className="bj-watch-icon">
+        <Ionicons name="play" size={13} color="#fff" />
+      </span>
+      {title}
+    </button>
+  );
+}
 
 const wasClosed = () => {
   try {
@@ -27,25 +41,20 @@ export function VideoWindowProvider({ children }: { children: ReactNode }) {
   const [large, setLarge] = useState(false);
   const [closed, setClosed] = useState(wasClosed);
   const [seen, setSeen] = useState(false);
-  const [preview, setPreview] = useState<string>();
   const [full, setFull] = useState(FULL);
+  const [streaming, setStreaming] = useState(false);
+  const small = path === '/' && !closed && !large;
 
-  // Starts as soon as the website opens: first the small video, then the full one, ready for a click.
+  // The small video streams at once. Then the full one is fetched from the database, ready for a click.
+  // If the visitor is faster, the full video streams from the website and the download stops.
+  const fetchFull = full === FULL && !large && (streaming || !small);
   useEffect(() => {
-    let left = false;
-    (async () => {
-      const small = await loadVideo('babyjet-preview').catch(() => PREVIEW);
-      if (left) return;
-      setPreview(small);
-      // Visitors who asked their browser to save data download the full video only when they open it.
-      if ((navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return;
-      const large = await loadVideo('babyjet').catch(() => FULL);
-      if (!left) setFull(large);
-    })();
-    return () => {
-      left = true;
-    };
-  }, []);
+    // Visitors who asked their browser to save data download the full video only when they open it.
+    if (!fetchFull || (navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return;
+    const stop = new AbortController();
+    loadVideo('babyjet', stop.signal).then(setFull, () => undefined);
+    return () => stop.abort();
+  }, [fetchFull]);
 
   const open = useCallback(() => {
     setSeen(true);
@@ -65,7 +74,7 @@ export function VideoWindowProvider({ children }: { children: ReactNode }) {
     <Ctx.Provider value={value}>
       {children}
       <style>{CSS}</style>
-      {path === '/' && !closed && !large ? <SmallWindow src={preview} calm={seen} onMaximize={open} onClose={close} /> : null}
+      {small ? <SmallWindow calm={seen} onStreaming={() => setStreaming(true)} onMaximize={open} onClose={close} /> : null}
       {large ? (
         <LargeWindow
           src={full}
@@ -81,20 +90,40 @@ export function VideoWindowProvider({ children }: { children: ReactNode }) {
 }
 
 /** `calm`: the visitor has already opened the video, so the window stops moving. */
-function SmallWindow({ src, calm, onMaximize, onClose }: { src?: string; calm: boolean; onMaximize: () => void; onClose: () => void }) {
+function SmallWindow({ calm, onStreaming, onMaximize, onClose }: { calm: boolean; onStreaming: () => void; onMaximize: () => void; onClose: () => void }) {
   const video = useRef<HTMLVideoElement>(null);
+  const [playing, setPlaying] = useState(false);
+  // Pausing also stops the window from moving. It moves until then, even while the video is loading.
+  const [stopped, setStopped] = useState(false);
   useEffect(() => {
     const el = video.current;
-    if (!el || !src || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     // React does not write the muted attribute, and browsers only start silent videos by themselves.
     el.muted = true;
-    el.play().catch(() => undefined);
-  }, [src]);
+    const start = () => void el.play().then(done, () => undefined);
+    // Some browsers refuse to start a video by themselves, for example to save battery. Then it starts
+    // when the visitor first touches the page or comes back to the tab.
+    const events = ['pointerdown', 'keydown', 'visibilitychange'] as const;
+    const done = () => events.forEach((e) => document.removeEventListener(e, start));
+    events.forEach((e) => document.addEventListener(e, start));
+    start();
+    return done;
+  }, []);
+  const toggle = () => {
+    const el = video.current;
+    if (!el) return;
+    if (playing) el.pause();
+    else el.play().catch(() => undefined);
+    setStopped(playing);
+  };
   return (
-    <aside aria-label="BabyJet video" className={calm ? 'bj-mini bj-calm' : 'bj-mini'}>
-      <div className="bj-float">
+    <aside aria-label="BabyJet video" className={calm || stopped ? 'bj-mini bj-calm' : 'bj-mini'}>
+      <div className="bj-float bj-colors">
         <div className="bj-bar">
           <span>How it works</span>
+          <button type="button" aria-label={playing ? 'Pause video' : 'Play video'} title={playing ? 'Pause' : 'Play'} onClick={toggle}>
+            <Ionicons name={playing ? 'pause' : 'play'} size={18} color="#fff" />
+          </button>
           <button type="button" aria-label="Maximize video" title="Maximize" onClick={onMaximize}>
             <Ionicons name="expand" size={18} color="#fff" />
           </button>
@@ -104,8 +133,8 @@ function SmallWindow({ src, calm, onMaximize, onClose }: { src?: string; calm: b
         </div>
         {/* The Maximize button does the same, so keyboards and screen readers skip this one. */}
         <button type="button" className="bj-screen" tabIndex={-1} aria-hidden onClick={onMaximize}>
-          <video ref={video} src={src} poster={POSTER} muted loop playsInline preload="metadata" />
-          <span className="bj-play">
+          <video ref={video} src={PREVIEW} poster={POSTER} muted loop playsInline preload="auto" onCanPlayThrough={onStreaming} onError={onStreaming} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} />
+          <span className={playing ? 'bj-play bj-hidden' : 'bj-play'}>
             <Ionicons name="play" size={22} color="#06363B" />
           </span>
         </button>
@@ -140,31 +169,55 @@ function LargeWindow({ src, onMinimize, onClose }: { src: string; onMinimize: ()
 }
 
 const CSS = `
-.bj-mini { position: fixed; right: 24px; bottom: 24px; z-index: 50; width: 320px; animation: bj-in .9s cubic-bezier(.2,1.3,.4,1) 1.2s both; }
-.bj-float { position: relative; border-radius: 16px; background: #06363B; box-shadow: 0 14px 36px rgba(3,40,44,.35); animation: bj-float 3.4s ease-in-out 2.2s infinite; }
-.bj-float::before { content: ''; position: absolute; inset: 0; border-radius: 16px; border: 3px solid #12A5A0; pointer-events: none; opacity: 0; animation: bj-ring 3.4s ease-out 2.2s infinite; }
-.bj-mini:hover .bj-float, .bj-mini:focus-within .bj-float, .bj-mini:hover .bj-float::before, .bj-mini:focus-within .bj-float::before { animation-play-state: paused; }
-.bj-calm, .bj-calm .bj-float, .bj-calm .bj-float::before { animation: none; }
-.bj-bar { display: flex; align-items: center; gap: 2px; padding: 4px 4px 4px 14px; color: #fff; font: 600 14px Outfit_600SemiBold, sans-serif; }
+@property --bj-turn { syntax: '<angle>'; inherits: true; initial-value: 0deg; }
+/* A border of colours that turns around the edge, with the same colours glowing behind it. */
+.bj-colors { --bj-ring: conic-gradient(from var(--bj-turn), #0A7480, #2FE0CF, #FFD36B, #FF7F6E, #B58CFF, #2FE0CF, #0A7480); position: relative; animation: bj-turn 4s linear infinite; }
+.bj-colors::before, .bj-colors::after { content: ''; position: absolute; inset: -3px; z-index: -1; border-radius: inherit; background: var(--bj-ring); }
+.bj-colors::after { inset: -6px; filter: blur(14px); opacity: .75; }
+
+.bj-watch { isolation: isolate; display: inline-flex; align-items: center; gap: 8px; height: 40px; margin: 1px 4px; padding: 0 16px 0 7px; border: 0; border-radius: 20px; background: none; font: 500 15px Outfit_500Medium, sans-serif; white-space: nowrap; cursor: pointer; }
+.bj-watch::before { inset: 0; border: 2px solid transparent; background: linear-gradient(var(--bj-fill), var(--bj-fill)) padding-box, var(--bj-ring) border-box; }
+.bj-watch::after { inset: 2px; z-index: -2; filter: blur(9px); opacity: .7; }
+.bj-watch:hover::after { opacity: 1; }
+.bj-watch:focus-visible { outline: 3px solid #0A7480; outline-offset: 3px; }
+.bj-watch-icon { width: 27px; height: 27px; padding-left: 2px; box-sizing: border-box; display: grid; place-items: center; border-radius: 14px; animation: bj-hue 8s linear infinite, bj-beat 1.8s ease-in-out infinite; }
+
+.bj-mini { position: fixed; right: 24px; bottom: 26px; z-index: 50; width: 330px; animation: bj-in 1.3s cubic-bezier(.2,.9,.3,1) .8s both; }
+.bj-float { isolation: isolate; border-radius: 16px; box-shadow: 0 16px 40px rgba(3,40,44,.35); animation: bj-turn 4s linear infinite, bj-float 6s ease-in-out 2.1s infinite; }
+.bj-float::after { animation: bj-glow 2s ease-in-out infinite; }
+.bj-mini:hover .bj-float, .bj-mini:focus-within .bj-float { animation-play-state: running, paused; }
+.bj-calm, .bj-calm .bj-float, .bj-calm .bj-float::after { animation: none; }
+.bj-bar { display: flex; align-items: center; justify-content: flex-end; padding: 4px 4px 4px 14px; color: #fff; background: #06363B; font: 600 14px Outfit_600SemiBold, sans-serif; }
+.bj-mini .bj-bar { border-radius: 16px 16px 0 0; }
 .bj-bar span { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .bj-bar button { width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 20px; background: transparent; cursor: pointer; }
 .bj-bar button:hover { background: rgba(255,255,255,.16); }
 .bj-bar button:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
-.bj-screen { position: relative; display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
-.bj-screen video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 0 0 16px 16px; }
-.bj-play { position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; margin: -24px; padding-left: 3px; box-sizing: border-box; display: grid; place-items: center; border-radius: 24px; background: rgba(255,255,255,.92); transition: transform .15s; }
-.bj-screen:hover .bj-play { transform: scale(1.1); }
+.bj-screen { position: relative; display: block; width: 100%; padding: 0; border: 0; border-radius: 0 0 16px 16px; overflow: hidden; background: #06363B; cursor: pointer; }
+.bj-screen video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.bj-play { position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; margin: -24px; padding-left: 3px; box-sizing: border-box; display: grid; place-items: center; border-radius: 24px; background: rgba(255,255,255,.92); transition: opacity .15s; }
+.bj-hidden { opacity: 0; }
+.bj-screen:hover .bj-play { opacity: 1; }
+
 .bj-large { width: min(1120px, 94vw, calc((100vh - 110px) * 16 / 9)); max-width: none; max-height: none; margin: auto; padding: 0; border: 0; border-radius: 18px; overflow: hidden; background: #06363B; animation: bj-grow .28s ease-out; transform-origin: 100% 100%; }
 .bj-large::backdrop { background: rgba(2,24,27,.78); }
 .bj-large video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; }
+
 @media (max-width: 700px) {
-  .bj-mini { right: 12px; bottom: 12px; width: 172px; }
-  .bj-mini .bj-bar { padding: 2px 2px 2px 10px; font-size: 13px; }
-  .bj-play { transform: scale(.75); }
+  .bj-mini { right: 14px; bottom: 16px; width: 176px; }
+  .bj-mini .bj-bar { padding: 0 2px; }
+  .bj-mini .bj-bar span { display: none; }
+  .bj-play { scale: .75; }
 }
-@keyframes bj-in { from { transform: translateX(calc(100% + 40px)); } to { transform: none; } }
-@keyframes bj-float { 0%, 100% { transform: none; } 50% { transform: translateY(-10px); } }
-@keyframes bj-ring { 0% { opacity: .8; transform: none; } 60%, 100% { opacity: 0; transform: scale(1.09, 1.12); } }
+@keyframes bj-turn { to { --bj-turn: 360deg; } }
+@keyframes bj-in { 0% { transform: translate(calc(100% + 60px), -220px) rotate(14deg) scale(.6); } 65% { transform: translate(-22px, 10px) rotate(-3deg) scale(1.04); } 100% { transform: none; } }
+@keyframes bj-float { 0%, 100% { transform: none; } 20% { transform: translateY(-12px) rotate(-.8deg); } 40% { transform: none; } 60% { transform: translateY(-12px) rotate(.8deg); } 78% { transform: none; } 82% { transform: rotate(-2.4deg) scale(1.03); } 86% { transform: rotate(2.4deg) scale(1.03); } 90% { transform: rotate(-1.6deg) scale(1.02); } 94% { transform: rotate(1deg); } }
+@keyframes bj-glow { 0%, 100% { opacity: .5; transform: none; } 50% { opacity: .95; transform: scale(1.03); } }
+@keyframes bj-hue { 0%, 100% { background: #0A7480; } 33% { background: #C2453A; } 66% { background: #6B46C1; } }
+@keyframes bj-beat { 0%, 100% { transform: none; } 50% { transform: scale(1.12); } }
 @keyframes bj-grow { from { opacity: 0; transform: scale(.5); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .bj-mini, .bj-float, .bj-float::before, .bj-large { animation: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .bj-mini, .bj-float, .bj-float::after, .bj-large, .bj-colors, .bj-watch-icon { animation: none; }
+  .bj-watch-icon { background: #0A7480; }
+}
 `;
