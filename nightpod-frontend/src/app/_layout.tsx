@@ -20,7 +20,12 @@ import { Button } from '@/components/ui/Button';
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({ Outfit_400Regular, Outfit_500Medium, Outfit_600SemiBold, Outfit_700Bold });
-  if (!fontsLoaded && !fontError) return null;
+  const loaded = fontsLoaded || !!fontError;
+  useEffect(() => {
+    // The website's loading sign, see public/index.html.
+    if (loaded && Platform.OS === 'web') document.getElementById('splash')?.remove();
+  }, [loaded]);
+  if (!loaded) return null;
   return (
     <SafeAreaProvider>
       <PreferencesProvider>

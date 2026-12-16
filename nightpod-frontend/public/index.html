@@ -18,10 +18,16 @@
       html, body { height: 100%; }
       body { overflow: hidden; background: #D5EFEA; }
       #root { display: flex; height: 100%; flex: 1; }
+      /* Shown until the app has loaded, which can take a while on slow internet. Removed in src/app/_layout.tsx. */
+      #splash { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; color: #0B1F21; font: 600 22px system-ui, sans-serif; }
+      #splash p { margin: 0; font-size: 15px; font-weight: 400; }
+      #splash i { width: 44px; height: 44px; border: 4px solid rgba(10,116,128,.2); border-top-color: #0A7480; border-radius: 50%; animation: splash .9s linear infinite; }
+      @keyframes splash { to { transform: rotate(360deg); } }
     </style>
   </head>
   <body>
-    <noscript>BabyJet needs JavaScript. Please turn it on in your browser.</noscript>
+    <noscript><style>#splash { display: none; }</style>BabyJet needs JavaScript. Please turn it on in your browser.</noscript>
+    <div id="splash" role="status"><i></i>BabyJet<p>Loading…</p></div>
     <div id="root"></div>
   </body>
 </html>

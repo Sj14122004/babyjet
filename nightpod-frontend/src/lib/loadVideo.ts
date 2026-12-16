@@ -3,7 +3,7 @@ import { API_URL } from '@/config';
 const loaded = new Map<string, string>();
 
 async function get(path: string, signal: AbortSignal): Promise<Response> {
-  const res = await fetch(`${API_URL}/site/video/${path}`, { signal });
+  const res = await fetch(`${API_URL}/site/video/${path}`, { signal, priority: 'low' });
   if (!res.ok) throw new Error(`Video request failed: ${res.status}`);
   return res;
 }

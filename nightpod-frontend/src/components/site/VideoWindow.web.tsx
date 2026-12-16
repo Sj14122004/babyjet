@@ -35,6 +35,12 @@ const wasClosed = () => {
   }
 };
 
+/** On slow internet, or with data saving on, the page itself goes first. The full video then streams on click. */
+const isSlow = () => {
+  const net = (navigator as { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  return !!net && (net.saveData === true || /2g|3g/.test(net.effectiveType ?? ''));
+};
+
 /** The large video player, and the small moving window on the home page that leads to it. */
 export function VideoWindowProvider({ children }: { children: ReactNode }) {
   const path = usePathname();
@@ -49,8 +55,7 @@ export function VideoWindowProvider({ children }: { children: ReactNode }) {
   // If the visitor is faster, the full video streams from the website and the download stops.
   const fetchFull = full === FULL && !large && (streaming || !small);
   useEffect(() => {
-    // Visitors who asked their browser to save data download the full video only when they open it.
-    if (!fetchFull || (navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return;
+    if (!fetchFull || isSlow()) return;
     const stop = new AbortController();
     loadVideo('babyjet', stop.signal).then(setFull, () => undefined);
     return () => stop.abort();
@@ -90,9 +95,20 @@ export function VideoWindowProvider({ children }: { children: ReactNode }) {
 }
 
 /** `calm`: the visitor has already opened the video, so the window stops moving. */
+/** A turning circle on top of a video while it waits for the internet. */
+function Loading({ label }: { label?: string }) {
+  return (
+    <span className="bj-loading" role="status" aria-label="Loading the video">
+      <i />
+      {label}
+    </span>
+  );
+}
+
 function SmallWindow({ calm, onStreaming, onMaximize, onClose }: { calm: boolean; onStreaming: () => void; onMaximize: () => void; onClose: () => void }) {
   const video = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
+  const [waiting, setWaiting] = useState(false);
   // Pausing also stops the window from moving. It moves until then, even while the video is loading.
   const [stopped, setStopped] = useState(false);
   useEffect(() => {
@@ -133,7 +149,11 @@ function SmallWindow({ calm, onStreaming, onMaximize, onClose }: { calm: boolean
         </div>
         {/* The Maximize button does the same, so keyboards and screen readers skip this one. */}
         <button type="button" className="bj-screen" tabIndex={-1} aria-hidden onClick={onMaximize}>
-          <video ref={video} src={PREVIEW} poster={POSTER} muted loop playsInline preload="auto" onCanPlayThrough={onStreaming} onError={onStreaming} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} />
+          <video ref={video} src={PREVIEW} poster={POSTER} muted loop playsInline preload="auto" onCanPlayThrough={onStreaming} onError={() => {
+              setPlaying(false);
+              onStreaming();
+            }} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onWaiting={() => setWaiting(true)} onPlaying={() => setWaiting(false)} />
+          {playing && waiting ? <Loading /> : null}
           <span className={playing ? 'bj-play bj-hidden' : 'bj-play'}>
             <Ionicons name="play" size={22} color="#06363B" />
           </span>
@@ -148,6 +168,12 @@ function LargeWindow({ src, onMinimize, onClose }: { src: string; onMinimize: ()
   const dialog = useRef<HTMLDialogElement>(null);
   // Keep playing the same copy when the other one arrives, or the video would start again.
   const [playing] = useState(src);
+  const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
+  const video = useRef<HTMLVideoElement>(null);
+  const retry = () => {
+    setState('loading');
+    video.current?.load();
+  };
   useEffect(() => {
     const el = dialog.current;
     if (el && !el.open) el.showModal();
@@ -163,7 +189,29 @@ function LargeWindow({ src, onMinimize, onClose }: { src: string; onMinimize: ()
           <Ionicons name="close" size={22} color="#fff" />
         </button>
       </div>
-      <video src={playing} poster={POSTER} controls autoPlay playsInline />
+      <div className="bj-stage">
+        <video
+          ref={video}
+          src={playing}
+          poster={POSTER}
+          controls
+          autoPlay
+          playsInline
+          onWaiting={() => setState('loading')}
+          onCanPlay={() => setState('ready')}
+          onPlaying={() => setState('ready')}
+          onError={() => setState('failed')}
+        />
+        {state === 'loading' ? <Loading label="Loading video…" /> : null}
+        {state === 'failed' ? (
+          <div className="bj-failed" role="alert">
+            The video could not load. Check your internet connection.
+            <button type="button" onClick={retry}>
+              Try again
+            </button>
+          </div>
+        ) : null}
+      </div>
     </dialog>
   );
 }
@@ -203,12 +251,20 @@ const CSS = `
 .bj-large::backdrop { background: rgba(2,24,27,.78); }
 .bj-large video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; }
 
+.bj-stage { position: relative; }
+.bj-loading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: #fff; background: rgba(3,32,36,.5); font: 500 15px Outfit_500Medium, sans-serif; pointer-events: none; }
+.bj-large .bj-loading { background: rgb(3,32,36); }
+.bj-loading i { width: 42px; height: 42px; box-sizing: border-box; border: 4px solid rgba(255,255,255,.28); border-top-color: #2FE0CF; border-radius: 50%; animation: bj-spin .9s linear infinite; }
+.bj-failed { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 20px; text-align: center; color: #fff; background: #06363B; font: 500 16px/1.4 Outfit_500Medium, sans-serif; }
+.bj-failed button { min-height: 44px; padding: 0 22px; border: 0; border-radius: 22px; background: #fff; color: #06363B; font: inherit; cursor: pointer; }
+
 @media (max-width: 700px) {
   .bj-mini { right: 14px; bottom: 16px; width: 176px; }
   .bj-mini .bj-bar { padding: 0 2px; }
   .bj-mini .bj-bar span { display: none; }
   .bj-play { scale: .75; }
 }
+@keyframes bj-spin { to { transform: rotate(360deg); } }
 @keyframes bj-turn { to { --bj-turn: 360deg; } }
 @keyframes bj-in { 0% { transform: translate(calc(100% + 60px), -220px) rotate(14deg) scale(.6); } 65% { transform: translate(-22px, 10px) rotate(-3deg) scale(1.04); } 100% { transform: none; } }
 @keyframes bj-float { 0%, 100% { transform: none; } 20% { transform: translateY(-12px) rotate(-.8deg); } 40% { transform: none; } 60% { transform: translateY(-12px) rotate(.8deg); } 78% { transform: none; } 82% { transform: rotate(-2.4deg) scale(1.03); } 86% { transform: rotate(2.4deg) scale(1.03); } 90% { transform: rotate(-1.6deg) scale(1.02); } 94% { transform: rotate(1deg); } }
