@@ -1,14 +1,16 @@
+import { Ionicons } from '@expo/vector-icons';
 import { usePathname } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/PreferencesContext';
-import { PAGE_WIDTH, spacing, TOUCH } from '@/theme';
+import { PAGE_WIDTH, radius, spacing, TOUCH } from '@/theme';
 import type { SitePages } from '@/types/cms';
 import { Brand } from '../nav/Brand';
 import { AppText } from '../ui/AppText';
 import { CircleButton } from '../ui/CircleButton';
 import { LinkButton, SiteLink } from './SiteLink';
+import { useVideoWindow } from './VideoWindow';
 
 const MAIN = [
   { href: '/services', title: 'Products' },
@@ -29,6 +31,7 @@ export function SiteHeader({ site }: { site?: SitePages['site'] }) {
   const path = usePathname();
   const { width } = useWindowDimensions();
   const { state } = useAuth();
+  const video = useVideoWindow();
   const [open, setOpen] = useState(false);
   const full = width >= 1080;
   const role = state.status === 'signedIn' ? state.user.role : null;
@@ -42,6 +45,15 @@ export function SiteHeader({ site }: { site?: SitePages['site'] }) {
     ) : (
       <LinkButton href="/start" title={role === 'parent' ? 'Go to the shop' : role === 'delivery' ? 'My account' : 'Admin panel'} small />
     );
+
+  const watch = (
+    <Pressable accessibilityRole="button" accessibilityLabel="Watch video" onPress={video.open} style={({ pressed }) => [styles.watch, { borderColor: p.primary, opacity: pressed ? 0.75 : 1 }]}>
+      <Ionicons name="play-circle" size={21} color={p.primary} />
+      <AppText variant="label" color={p.primary}>
+        {width < 360 ? 'Video' : 'Watch video'}
+      </AppText>
+    </Pressable>
+  );
 
   return (
     <View style={[styles.wrap, { backgroundColor: p.background }]}>
@@ -78,7 +90,10 @@ export function SiteHeader({ site }: { site?: SitePages['site'] }) {
             })}
           </View>
         ) : null}
-        {full ? <View style={styles.actions}>{account}</View> : <CircleButton icon={open ? 'close' : 'menu'} label={open ? 'Close menu' : 'Open menu'} onPress={() => setOpen((v) => !v)} />}
+        <View style={styles.actions}>
+          {watch}
+          {full ? account : <CircleButton icon={open ? 'close' : 'menu'} label={open ? 'Close menu' : 'Open menu'} onPress={() => setOpen((v) => !v)} />}
+        </View>
       </View>
       {open && !full ? (
         <View role="navigation" aria-label="Main" style={[styles.menu, { borderTopColor: p.border }]}>
@@ -107,7 +122,8 @@ const styles = StyleSheet.create({
   links: { flexDirection: 'row', gap: 2 },
   link: { height: 42, paddingHorizontal: 12, justifyContent: 'center' },
   current: { fontWeight: '600' },
-  actions: { flexDirection: 'row', gap: spacing.sm },
+  actions: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  watch: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 42, paddingLeft: 10, paddingRight: 14, borderRadius: radius.pill, borderWidth: 1 },
   menu: { paddingHorizontal: spacing.lg, paddingBottom: spacing.lg, borderTopWidth: 1 },
   row: { minHeight: TOUCH, justifyContent: 'center', borderBottomWidth: 1 },
   menuActions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, paddingTop: spacing.lg },
